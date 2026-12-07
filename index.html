@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070e24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Christmas Cup">
+<title>Christmas Cup</title>
+<meta name="claude:search" content="App per gestire un torneo natalizio di calcio a 5 con 4 squadre: girone tutti contro tutti, semifinali e finale. Tabellone luminoso con cronometro per primo e secondo tempo, campo e pallone animati, gol con marcatore e minuto, cartellini gialli e rossi, classifica, fair play e marcatori, con regolamento, programma, privacy e moduli. Stile locandina di palazzetto di notte con luci di Natale, rosso e oro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&family=Kaushan+Script&family=Permanent+Marker&family=Teko:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: serata di gala al palazzetto, festosa ma da torneo serio
+   IDEA: la locandina Christmas Cup che diventa il tabellone del palazzetto
+   PICTURE: tabellone LED con il campo di calcio a 5 visto dall'alto e il pallone che corre in porta
+   COLOUR and TYPE: notte blu, rosso natalizio, oro; Anton + Kaushan Script per il titolo, Teko per le cifre, Archivo per il testo
+   LAYOUT: locandina in alto, tabellone e campo al centro, partite, classifiche e storico sotto */
+:root{color-scheme:dark;--night:#070e24;--navy:#0f1f4a;--court:#1d4f9c;--red:#d4202c;--red2:#8e0d17;--gold:#f2c14e;--gold2:#b9801f;--ink:#f3f5fb;--mut:#a5b3d6;--line:rgba(255,255,255,.12);--glass:rgba(255,255,255,.055)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#13265c 0,var(--night) 60%) fixed,var(--night);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
+h2{font:400 clamp(26px,3.4vw,34px)/1.05 Anton,Impact,sans-serif;letter-spacing:.02em;margin:0 0 14px;text-transform:uppercase}
+h2 em{font:400 .9em 'Kaushan Script',cursive;color:var(--gold);text-transform:none;letter-spacing:0;margin-left:6px}
+button,input{font:inherit}
+.btn{min-height:46px;padding:0 20px;border-radius:12px;border:0;background:linear-gradient(180deg,#ffe08a,var(--gold) 50%,var(--gold2));color:#2a1800;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #7a4c0e,0 8px 18px rgba(0,0,0,.35);transition:transform .12s}
+.btn:active{transform:translateY(2px)}.btn.red{background:linear-gradient(180deg,#ff5a5f,var(--red) 55%,var(--red2));color:#fff;box-shadow:0 3px 0 #5a0710,0 8px 18px rgba(0,0,0,.35)}
+.btn.ghost{background:var(--glass);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.btn:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2.4vw,22px)}
+.hint{color:var(--mut);font-size:14px;margin:8px 0 0}.scroll{overflow-x:auto}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;overflow:hidden;min-height:clamp(330px,46vw,470px);display:grid;place-items:center;text-align:center;padding:max(56px,calc(env(safe-area-inset-top) + 44px)) max(14px,env(safe-area-inset-right)) 64px max(14px,env(safe-area-inset-left));isolation:isolate}
+.hero>svg.arena{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.lights{position:absolute;left:0;right:0;top:0;height:54px;z-index:1}
+.lights circle{animation:blink 1.6s infinite}.lights circle:nth-of-type(3n){animation-delay:.5s}.lights circle:nth-of-type(3n+1){animation-delay:1s}
+@keyframes blink{50%{opacity:.35}}
+.flake{position:absolute;top:-10px;color:#fff;opacity:.8;z-index:-1;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translate(30px,520px) rotate(220deg)}}
+.t1{text-transform:uppercase;font:400 clamp(48px,10vw,104px)/.9 Anton,Impact,sans-serif;color:#fbfbff;letter-spacing:.015em;text-shadow:0 2px 0 #c2131f,0 4px 0 #a5101a,0 6px 0 #870c15,0 8px 0 #6a0910,0 14px 22px rgba(0,0,0,.7);margin:0}
+.t2{display:block;text-transform:uppercase;font:400 clamp(56px,11vw,120px)/.78 'Kaushan Script',cursive;background:linear-gradient(180deg,#fff6c8,#f7cf62 40%,#c88a22 75%,#f2c14e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #6e430b) drop-shadow(0 10px 16px rgba(0,0,0,.6));transform:rotate(-5deg);margin:-.06em 0 .16em}
+.rib{display:inline-block;font:400 clamp(17px,2.6vw,24px)/1.2 'Permanent Marker',cursive;padding:6px 46px;background:linear-gradient(90deg,transparent,rgba(212,32,44,.95) 14%,rgba(212,32,44,.95) 86%,transparent);clip-path:polygon(0 18%,100% 0,97% 100%,3% 86%)}
+.info{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 26px;margin-top:14px;font:400 clamp(20px,3vw,30px)/1 'Permanent Marker',cursive;text-shadow:0 3px 10px rgba(0,0,0,.7)}
+.info span{display:inline-flex;align-items:center;gap:10px}.info svg{width:.9em;height:.9em;flex:none}
+.hero .ttl{animation:pop .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:-26px auto 0;position:relative;z-index:2;padding:0 10px}
+.step{font:600 19px/1 Teko,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:9px 14px 6px;border-radius:999px;background:#0b1636;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.step.ok{color:var(--gold);border-color:rgba(242,193,78,.45)}.step.on{background:var(--red);border-color:#ff6b72;color:#fff;box-shadow:0 0 18px rgba(212,32,44,.6)}
+</style>
+<header class="hero">
+  <svg class="arena" viewBox="0 0 1200 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#040817"/><stop offset=".55" stop-color="#0c1a42"/><stop offset="1" stop-color="#0a1534"/></linearGradient>
+      <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#173f88"/><stop offset="1" stop-color="#0a2459"/></linearGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="#cfe0ff" stop-opacity=".45"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="ref" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <pattern id="seats" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#0f2257"/><rect y="6" width="11" height="3" rx="1" fill="#1c3a86"/></pattern>
+      <g id="lamp"><circle r="26" fill="url(#glow)"/><rect x="-7" y="-3" width="14" height="6" rx="1.5" fill="#fff"/></g>
+    </defs>
+    <rect width="1200" height="470" fill="url(#sky)"/>
+    <g fill="none" stroke="#1a2a5a" stroke-width="3"><path d="M-40 150Q600 -70 1240 150"/><path d="M-40 110Q600 -110 1240 110"/><path d="M-40 70Q600 -150 1240 70"/></g>
+    <g stroke="#14224b" stroke-width="2"><path d="M100 80V250M250 40V250M400 18V250M550 8V250M650 8V250M800 18V250M950 40V250M1100 80V250"/></g>
+    <g><use href="#lamp" x="120" y="120"/><use href="#lamp" x="260" y="86"/><use href="#lamp" x="410" y="66"/><use href="#lamp" x="560" y="58"/><use href="#lamp" x="640" y="58"/><use href="#lamp" x="790" y="66"/><use href="#lamp" x="940" y="86"/><use href="#lamp" x="1080" y="120"/>
+      <use href="#lamp" x="60" y="200"/><use href="#lamp" x="1140" y="200"/></g>
+    <rect y="240" width="1200" height="72" fill="url(#seats)"/>
+    <rect y="306" width="1200" height="10" fill="#e9edf6" opacity=".85"/>
+    <rect y="316" width="1200" height="154" fill="url(#floor)"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"><ellipse cx="600" cy="420" rx="250" ry="48"/><path d="M0 352H1200"/></g>
+    <g fill="url(#ref)"><rect x="110" y="316" width="22" height="150"/><rect x="250" y="316" width="18" height="150"/><rect x="402" y="316" width="16" height="150"/><rect x="553" y="316" width="14" height="150"/><rect x="633" y="316" width="14" height="150"/><rect x="782" y="316" width="16" height="150"/><rect x="932" y="316" width="18" height="150"/><rect x="1068" y="316" width="22" height="150"/></g>
+  </svg>
+  <svg class="lights" viewBox="0 0 1200 54" preserveAspectRatio="none" aria-hidden="true" id="lights"></svg>
+  <div id="snow" aria-hidden="true"></div>
+  <div class="ttl">
+    <h1 class="t1" id="t1">Christmas</h1>
+    <span class="t2" id="t2">Cup</span>
+    <div class="rib" id="sub">Torneo di calcio a 5</div>
+    <div class="info">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b id="dt">28/12/26</b></span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s7-7.1 7-12.2A7 7 0 0 0 5 9.8C5 14.9 12 22 12 22z"/><circle cx="12" cy="10" r="2.6"/></svg><b id="pl0">Acireale</b></span>
+    </div>
+  </div>
+</header>
+<nav class="steps" id="steps" aria-label="Fasi del torneo"></nav>
+<style>
+.quick{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:14px 10px 0}
+.quick a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 14px;border-radius:10px;background:var(--glass);border:1px solid var(--line);min-height:44px;display:inline-flex;align-items:center}
+.quick a:hover{border-color:var(--gold);color:var(--gold)}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+</style>
+<nav class="quick" aria-label="Sezioni"><a href="#torneo">Torneo</a><a href="#classifiche">Classifiche</a><a href="#storico">Storico</a><a href="#regolamento">Regolamento</a><a href="#programma">Programma</a><a href="#sicurezza">Sicurezza</a><a href="#privacy">Privacy</a><a href="#moduli">Moduli</a></nav>
+<div id="torneo"></div>
+
+<style>
+.live{padding:30px 0 10px}
+.board{position:relative;background:linear-gradient(180deg,#232a3c,#0c0f18 30%,#07090f);border-radius:22px;padding:14px;border:3px solid #2e3650;box-shadow:0 0 0 1px #000,0 24px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
+.board::before,.board::after{content:"";position:absolute;top:10px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9aa3b8,#3a4256)}.board::before{left:10px}.board::after{right:10px}
+.bhead{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font:600 17px/1 Teko,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);padding:4px 20px 12px;text-align:center}
+.bhead b{color:#fff;font-weight:600}
+.sb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(8px,2vw,20px);align-items:start}
+.side{text-align:center;display:grid;gap:10px}
+.tname{font:600 clamp(22px,3.6vw,34px)/1 Teko,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:8px 6px 5px;border-radius:8px;background:#11162a;border-bottom:4px solid var(--red);overflow-wrap:anywhere;min-height:46px;display:grid;place-items:center}
+.side.b .tname{border-bottom-color:#e8ecf6}
+.led{position:relative;background:#020304;border-radius:12px;border:2px solid #1a1e2b;font:600 clamp(80px,14vw,132px)/.86 Teko,sans-serif;color:#ff3b3b;text-shadow:0 0 12px rgba(255,40,40,.75),0 0 28px rgba(255,40,40,.35);padding:14px 0 4px;font-variant-numeric:tabular-nums}
+.led::after{content:"";position:absolute;inset:0;border-radius:10px;background:radial-gradient(circle,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 60%) 0 0/4px 4px;pointer-events:none}
+.led.bump{animation:bump .6s}@keyframes bump{30%{transform:scale(1.12);color:#ffe08a}}
+.cards{display:flex;justify-content:center;gap:6px;min-height:22px}.cards i{width:14px;height:20px;border-radius:2px;background:#ffd400;box-shadow:0 1px 3px #000}.cards i.r{background:#e3121c}
+.mid{display:grid;gap:8px;justify-items:center;padding-top:4px}
+.clockd{background:#020304;border:2px solid #1a1e2b;border-radius:12px;padding:12px 14px 4px;font:600 clamp(44px,7vw,68px)/.85 Teko,sans-serif;color:#ffcc33;text-shadow:0 0 12px rgba(255,190,40,.7);font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:center}
+.clockd.p{color:#7c6a3a;text-shadow:none}
+.phs{display:flex;gap:4px}.phs span{font:600 14px/1 Teko,sans-serif;letter-spacing:.06em;padding:5px 7px 3px;border-radius:5px;background:#151a2a;color:#6f7896;white-space:nowrap}.phs span.on{background:#ffcc33;color:#000}.phs span.ok{color:#d7dcea}
+.evb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.evb button{min-height:46px;border-radius:10px;border:1px solid #2a3148;background:#141a2c;color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0 4px}
+.evb button.g{background:linear-gradient(180deg,#ffe08a,var(--gold) 55%,var(--gold2));color:#2a1800;border:0;font-weight:800}
+.evb i{width:11px;height:15px;border-radius:2px;background:#ffd400;flex:none}.evb .rc i{background:#e3121c}
+.evb button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:620px){.sb{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mid{grid-column:1/-1;grid-row:1}.evb{grid-template-columns:minmax(0,1fr)}.evb button{min-height:42px}}
+.pitch{position:relative;margin:14px auto 0;max-width:880px;border-radius:14px;overflow:hidden;border:2px solid #1a1e2b;background:#0a1a3e}
+.pitch svg{display:block;width:100%;height:auto}
+#ballmv{transition:transform 1.1s cubic-bezier(.3,.7,.25,1)}
+.bob{animation:bob 1.8s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-2.5px)}}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.ctrl .gap{flex:1}
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:820px){.below{grid-template-columns:minmax(0,1fr)}}
+.fld{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:#0b1430;color:var(--ink)}
+label.lb{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.log{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+.log li{display:grid;grid-template-columns:42px 22px minmax(0,1fr);gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);animation:slide .4s both}
+@keyframes slide{from{opacity:0;transform:translateX(-12px)}}
+.log b{font:600 20px/1 Teko,sans-serif;color:var(--gold)}
+.ic{width:18px;height:18px}.ic.y{width:12px;height:17px;border-radius:2px;background:#ffd400}.ic.r{width:12px;height:17px;border-radius:2px;background:#e3121c}
+.pen{margin-top:14px;padding:14px;border-radius:14px;background:linear-gradient(180deg,#3a2a06,#1b1403);border:1px solid rgba(242,193,78,.5);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.pen input{width:64px;height:52px;text-align:center;font:600 34px/1 Teko,sans-serif;border-radius:10px;border:2px solid var(--gold);background:#000;color:var(--gold);padding-top:4px}
+.pen span{font:600 22px Teko,sans-serif;letter-spacing:.06em}
+.champ{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-bottom:18px;padding:22px;border-radius:20px;background:radial-gradient(120% 140% at 0 0,#5a3c08,#1b1203 70%);border:1px solid rgba(242,193,78,.6);position:relative;overflow:hidden}
+.champ svg{width:clamp(80px,14vw,130px);filter:drop-shadow(0 8px 16px rgba(0,0,0,.6));animation:shine 2.4s ease-in-out infinite}@keyframes shine{50%{transform:translateY(-6px) rotate(-3deg)}}
+.champ small{font:600 18px/1 Teko,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.champ b{display:block;font:400 clamp(34px,6vw,60px)/1 Anton,sans-serif;text-transform:uppercase;margin:4px 0}
+.champ p{margin:0;color:#f3e2b5}
+</style>
+<section class="live wrap" id="liveSec" hidden>
+  <div id="champ"></div>
+  <div class="board">
+    <div class="bhead" id="bhead"></div>
+    <div class="sb">
+      <div class="side a"><div class="tname" id="na">Casa</div><div class="led" id="sa">0</div><div class="cards" id="ca"></div>
+        <div class="evb"><button class="g" data-ev="g" data-s="0">Gol</button><button data-ev="y" data-s="0"><i></i>Giallo</button><button class="rc" data-ev="r" data-s="0"><i></i>Rosso</button></div></div>
+      <div class="mid"><div class="clockd" id="tm">10:00</div><div class="phs" id="phs"></div></div>
+      <div class="side b"><div class="tname" id="nb">Ospiti</div><div class="led" id="sbx">0</div><div class="cards" id="cb"></div>
+        <div class="evb"><button class="g" data-ev="g" data-s="1">Gol</button><button data-ev="y" data-s="1"><i></i>Giallo</button><button class="rc" data-ev="r" data-s="1"><i></i>Rosso</button></div></div>
+    </div>
+    <div class="pitch">
+      <svg viewBox="-16 -6 432 212" aria-label="Campo di calcio a 5">
+        <defs>
+          <linearGradient id="pk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2160b8"/><stop offset="1" stop-color="#16428a"/></linearGradient>
+          <pattern id="pl" width="400" height="10" patternUnits="userSpaceOnUse"><path d="M0 9.5H400" stroke="#0f3577" stroke-opacity=".5"/></pattern>
+          <radialGradient id="shn" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+          <radialGradient id="bw" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#dfe3ec"/><stop offset="1" stop-color="#8e96a8"/></radialGradient>
+          <pattern id="net" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0L3 3M3 0L0 3" stroke="#fff" stroke-opacity=".45" stroke-width=".4"/></pattern>
+        </defs>
+        <rect x="-16" y="-6" width="432" height="212" fill="#0d2a62"/>
+        <rect width="400" height="200" fill="url(#pk)"/><rect width="400" height="200" fill="url(#pl)"/><rect width="400" height="200" fill="url(#shn)"/>
+        <g fill="none" stroke="#fff" stroke-width="1.6" stroke-opacity=".92">
+          <rect width="400" height="200"/><path d="M200 0V200"/><circle cx="200" cy="100" r="30"/>
+          <path d="M0 40a60 60 0 0 1 60 60a60 60 0 0 1-60 60"/><path d="M400 40a60 60 0 0 0-60 60a60 60 0 0 0 60 60"/>
+        </g>
+        <g fill="#fff"><circle cx="200" cy="100" r="2"/><circle cx="60" cy="100" r="1.6"/><circle cx="100" cy="100" r="1.6"/><circle cx="340" cy="100" r="1.6"/><circle cx="300" cy="100" r="1.6"/></g>
+        <g><rect x="-12" y="85" width="12" height="30" fill="url(#net)" stroke="#fff" stroke-width="1.4"/><rect x="400" y="85" width="12" height="30" fill="url(#net)" stroke="#fff" stroke-width="1.4"/></g>
+        <text id="fa" x="100" y="190" text-anchor="middle" font-family="Teko,sans-serif" font-size="15" letter-spacing="1.5" fill="#fff" fill-opacity=".35">CASA</text>
+        <text id="fb" x="300" y="190" text-anchor="middle" font-family="Teko,sans-serif" font-size="15" letter-spacing="1.5" fill="#fff" fill-opacity=".35">OSPITI</text>
+        <g transform="translate(200 100)"><g id="ballmv"><g class="bob">
+          <ellipse cx="1.5" cy="8.5" rx="6" ry="1.8" fill="#000" opacity=".35"/>
+          <circle r="7.5" fill="url(#bw)" stroke="#5c6477" stroke-width=".5"/>
+          <path d="M0-3.3L3.1-1.1L1.9 2.7H-1.9L-3.1-1.1Z" fill="#141824"/>
+          <path d="M-6.9-2.6L-4.8-4.7L-3.4-2.4L-5.1-.3Z M6.9-2.6L4.8-4.7L3.4-2.4L5.1-.3Z M-2.4 6.9L-1.4 4.4H1.4L2.4 6.9Q0 7.6-2.4 6.9Z" fill="#141824"/>
+        </g></g></g>
+      </svg>
+    </div>
+    <div class="ctrl">
+      <button class="btn" id="cgo">Avvia</button>
+      <button class="btn ghost" id="cnx">Fine tempo</button>
+      <button class="btn ghost" id="cp1">+1 min</button>
+      <button class="btn ghost" id="crs">Azzera</button>
+      <span class="gap"></span>
+      <button class="btn red" id="fin">Fischio finale</button>
+    </div>
+    <div id="penbox"></div>
+  </div>
+  <div class="below">
+    <div class="panel">
+      <label class="lb" for="pln">Giocatore (facoltativo, prima di premere Gol o Cartellino)</label>
+      <input class="fld" id="pln" placeholder="Nome o numero di maglia" autocomplete="off">
+      <div class="ctrl"><button class="btn ghost" id="undo">Annulla ultimo evento</button></div>
+      <p class="hint" id="lmsg"></p>
+    </div>
+    <div class="panel"><h2>Cronaca <em>live</em></h2><ul class="log" id="log"></ul></div>
+  </div>
+</section>
+
+<style>
+.list{padding:26px 0}
+.mc{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--line);margin-bottom:10px;animation:up .5s both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.mc.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 22px rgba(242,193,78,.25)}
+.mc time{font:600 24px/1 Teko,sans-serif;color:var(--gold)}.mc time small{display:block;font-size:14px;color:var(--mut);letter-spacing:.04em}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;font-weight:600}
+.vs span:first-child{text-align:right}.vs b{font:600 28px/1 Teko,sans-serif;background:#000;border-radius:8px;padding:5px 10px 1px;color:#ff4d4d;white-space:nowrap}
+.chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:#1a2340;color:var(--mut);white-space:nowrap}
+.chip.on{background:var(--red);color:#fff;animation:pulse 1.2s infinite}@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(212,32,44,0)}0%{box-shadow:0 0 0 0 rgba(212,32,44,.6)}}
+.chip.ok{background:rgba(242,193,78,.18);color:var(--gold)}
+.mc .op{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mc .op button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:600;cursor:pointer}
+@media(max-width:520px){.mc{grid-template-columns:52px minmax(0,1fr)}.mc .chip{grid-column:2;justify-self:start}.vs{font-size:15px}}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+</style>
+<section class="list wrap" id="listSec" hidden>
+  <h2 id="lt">Partite</h2>
+  <p class="hint" id="lhint"></p>
+  <div id="matches"></div>
+  <div class="acts"><button class="btn" id="cf">Chiudi turno</button><button class="btn ghost" id="un">Annulla ultimo passaggio</button></div>
+  <p class="hint" id="msg"></p>
+</section>
+
+<style>
+.tabs{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;padding:10px 0 34px}
+@media(max-width:860px){.tabs{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.t,th.t{text-align:left;white-space:normal}td.p{font:600 24px/1 Teko,sans-serif;color:var(--gold)}
+td.pos{font:600 22px/1 Teko,sans-serif}tr:nth-child(1) td.pos{color:var(--gold)}
+.leg{font-size:13px;color:var(--mut);margin-top:10px}
+.side2{display:grid;gap:18px;align-content:start}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
+.row b{font:600 22px/1 Teko,sans-serif;color:var(--gold)}
+.mini{display:inline-flex;gap:4px;align-items:center;font-size:14px;color:var(--mut)}
+</style>
+<div id="classifiche"></div>
+<section class="wrap tabs" id="tabSec" hidden>
+  <div class="panel"><h2>Classifica <em>girone</em></h2><div class="scroll"><table id="tab"></table></div>
+    <p class="leg">Pt punti · V/N/P vinte, pari, perse · DR differenza reti · Bu Buchholz. A parità di punti contano Bu, poi DR, poi gol fatti. Le prime 4 vanno in semifinale: 1ª contro 4ª, 2ª contro 3ª.</p></div>
+  <div class="side2">
+    <div class="panel"><h2>Marcatori</h2><div id="scor"></div></div>
+    <div class="panel"><h2>Fair <em>play</em></h2><div id="fair"></div><p class="leg">Giallo 1 punto, rosso 3: vince chi ne ha meno.</p></div>
+  </div>
+</section>
+<section class="hist wrap" id="storicoSec"><div id="storico"><h2>Storico <em>partite</em></h2><p class="hint" id="hcount" style="margin:-6px 0 14px"></p><div class="rounds" id="hist"></div></div></section>
+
+<style>
+.setup{padding:34px 0}
+.setup .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:820px){.setup .grid{grid-template-columns:minmax(0,1fr)}}
+.tms{display:grid;gap:10px}
+.tms label{display:flex;align-items:center;gap:12px}
+.tms span{font:400 30px/1 Anton,sans-serif;color:var(--red);width:22px;text-align:center;text-shadow:0 2px 0 #000}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.opts label{font-size:13px;color:var(--mut)}
+@media(max-width:420px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.plan{border-radius:12px;padding:12px 14px;margin:12px 0 0;font-size:15px;background:rgba(242,193,78,.1);border:1px solid rgba(242,193,78,.35)}
+.plan.warn{background:rgba(212,32,44,.18);border-color:#ff6b72}
+</style>
+<section class="setup wrap" id="setupSec" hidden>
+  <div class="grid">
+    <div class="panel">
+      <h2>Le squadre</h2>
+      <div class="opts" style="grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr)">
+        <label>Nome torneo<input class="fld" id="tn"></label>
+        <label>Data<input class="fld" id="tdt"></label>
+        <label>Luogo<input class="fld" id="tpl"></label>
+      </div>
+      <div class="tms" id="tms" style="margin-top:12px"></div>
+      <p class="hint">Girone di 3 turni, tutti contro tutti. Poi semifinali (1ª contro 4ª, 2ª contro 3ª) e finale; in caso di pareggio si tirano i rigori.</p>
+    </div>
+    <div class="panel">
+      <h2>Orari e <em>regole</em></h2>
+      <div class="opts">
+        <label>Inizio<input class="fld tc" id="st" type="time"></label>
+        <label>Pranzo<input class="fld tc" id="lu" type="time"></label>
+        <label>Campi<input class="fld tc" id="fi" type="number" min="1" max="2"></label>
+        <label>Minuti per tempo<input class="fld tc" id="ht" type="number" min="1"></label>
+        <label>Intervallo (min)<input class="fld tc" id="br" type="number" min="0"></label>
+        <label>Cambio campo (min)<input class="fld tc" id="chg" type="number" min="0"></label>
+        <label>Punti vittoria<input class="fld tc" id="pw" type="number" min="0"></label>
+        <label>Punti pareggio<input class="fld tc" id="pd" type="number" min="0"></label>
+      </div>
+      <div id="plan"></div>
+      <div class="acts"><button class="btn red" id="go">Sorteggia il girone</button></div>
+      <p class="hint" id="gomsg"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.hist{padding:10px 0 50px}
+.rounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.rd h3{margin:0 0 6px;font:600 24px/1 Teko,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.rd div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.rd span:last-child{font-weight:800;white-space:nowrap}
+.hm{animation:up .5s both}
+.hm .top{display:flex;justify-content:space-between;gap:10px;font:600 17px/1 Teko,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.hm .top span:last-child{color:var(--mut)}
+.hm .res{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;border:0;padding:0}
+.hm .res span{font-weight:600}.hm .res span:first-child{text-align:right}
+.hm .res b{font:600 30px/1 Teko,sans-serif;background:#000;color:#ff4d4d;border-radius:8px;padding:6px 10px 2px;white-space:nowrap;text-shadow:0 0 10px rgba(255,40,40,.5)}
+.hm .w{color:var(--gold)}
+.hm .pk{text-align:center;font-size:13px;color:var(--gold);margin-top:6px}
+.hm .evs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:#dfe5f5}
+.hm .evs div{display:grid;gap:4px;align-content:start;padding:0;border:0}.hm .evs div:first-child{text-align:right;justify-items:end}
+.hm .evs p{margin:0;display:inline-flex;align-items:center;gap:6px}
+.hm .evs .ic{width:14px;height:14px}.hm .evs .ic.y,.hm .evs .ic.r{width:10px;height:14px}
+.hm .none{grid-column:1/-1;text-align:center;color:var(--mut);justify-items:center}
+details{margin-top:22px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--mut)}
+textarea{width:100%;min-height:110px;font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:#0b1430;color:var(--ink)}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:0 0 30px}
+</style>
+<style>
+.doc{padding:20px 0 10px}
+.doc .lead{font-size:17px;max-width:70ch;margin:0 0 16px}
+.doc details{margin:0 0 10px;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:0 16px}
+.doc details[open]{border-color:rgba(242,193,78,.45)}
+.doc summary{min-height:56px;display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;font:400 21px/1.1 Anton,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--ink)}
+.doc summary::-webkit-details-marker{display:none}
+.doc summary i{font:600 22px/1 Teko,sans-serif;color:var(--gold);min-width:2.4ch;font-style:normal}
+.doc summary::after{content:"+";margin-left:auto;font:600 28px/1 Teko,sans-serif;color:var(--gold)}
+.doc details[open] summary::after{content:"–"}
+.doc .bd{padding:0 0 16px;max-width:75ch;color:#dfe5f5}
+.doc .bd p{margin:0 0 10px}.doc .bd ul,.doc .bd ol{margin:0 0 10px;padding-left:22px}.doc .bd li{margin:4px 0}
+.doc em{color:var(--gold);font-style:normal;font-weight:600}
+.doc h3{font:400 24px/1.1 Anton,sans-serif;text-transform:uppercase;margin:22px 0 10px;color:var(--gold)}
+.doc table{margin:4px 0 10px}.doc td,.doc th{white-space:normal}
+.blank{display:inline-block;min-width:12ch;border-bottom:1px solid var(--mut)}
+.alert{padding:12px 14px;border-radius:12px;background:rgba(212,32,44,.18);border:1px solid #ff6b72;margin:0 0 12px}
+</style>
+<section class="doc wrap" id="regolamento">
+  <h2>Regolamento <em>ufficiale</em></h2>
+  <p class="lead">Torneo di calcio a 5 tra 4 squadre di oratori: girone all'italiana, poi semifinali e finale. Con l'iscrizione squadre, giocatori e genitori dei minori accettano queste regole.</p>
+  <details open><summary><i>1</i>Organizzazione e spirito</summary><div class="bd"><p>Il torneo è organizzato dalle realtà oratoriali partecipanti, in collaborazione con il CSI Acireale (da confermare). È un momento di sport e di festa natalizia: rispetto, lealtà e accoglienza vengono prima del risultato. Il comitato organizzatore decide su tutto ciò che questo regolamento non prevede.</p></div></details>
+  <details><summary><i>2</i>Squadre e iscrizione</summary><div class="bd"><ol><li>Partecipano 4 squadre, una per oratorio salvo diverso accordo.</li><li>Ogni squadra presenta una distinta con al massimo 10 giocatori e un responsabile maggiorenne.</li><li>Fascia d'età ammessa e regole per squadre miste: <em>da definire</em>.</li><li>Un giocatore può essere iscritto in una sola squadra.</li><li>L'iscrizione si chiude il <em>da definire</em> con la consegna del modulo, delle autorizzazioni dei genitori e della quota.</li><li>La distinta va consegnata al tavolo organizzativo entro le <span data-r="arr2"></span> del giorno del torneo. Non si aggiungono giocatori dopo l'inizio.</li></ol></div></details>
+  <details><summary><i>3</i>Formula</summary><div class="bd"><ol><li><b>Girone all'italiana</b>: 3 turni, ogni squadra incontra tutte le altre una volta. Il primo turno è sorteggiato.</li><li><b>Semifinali</b>: 1ª contro 4ª e 2ª contro 3ª del girone.</li><li><b>Finale</b>: tra le vincenti delle semifinali.</li><li>Nel girone è ammesso il pareggio. In semifinale e in finale, in caso di parità al termine dei tempi regolamentari, si tirano i rigori (art. 6).</li></ol></div></details>
+  <details><summary><i>4</i>Punteggio e classifica</summary><div class="bd"><ul><li>Vittoria <span data-r="pw"></span> punti, pareggio <span data-r="pd"></span>, sconfitta 0.</li><li>A parità di punti contano, nell'ordine: differenza reti, gol segnati, scontro diretto, sorteggio.</li><li>La classifica ufficiale è quella del tavolo organizzativo, tenuta con questa app.</li></ul></div></details>
+  <details><summary><i>5</i>Durata delle partite</summary><div class="bd"><ul><li>Due tempi da <span data-r="ht"></span> minuti con <span data-r="br"></span> minuti di intervallo. Il tempo è continuo; l'arbitro può concedere recupero.</li><li>La squadra non presente in campo 5 minuti dopo l'orario previsto perde 0–3 a tavolino.</li><li>Non sono previsti tempi supplementari.</li></ul></div></details>
+  <details><summary><i>6</i>Rigori</summary><div class="bd"><p>Nelle gare a eliminazione diretta si tirano 3 rigori per squadra, alternati, da giocatori diversi presenti in campo al fischio finale. Se la parità continua, si prosegue a oltranza un rigore a testa finché una squadra segna e l'altra no.</p></div></details>
+  <details><summary><i>7</i>Regole di gioco</summary><div class="bd"><p>Valgono le regole del calcio a 5 adottate dal CSI, con queste semplificazioni:</p><ul><li>5 giocatori in campo, portiere compreso; minimo 3 per iniziare o continuare la partita.</li><li>Sostituzioni illimitate e “volanti”, dalla zona cambi davanti alla propria panchina: il compagno entra solo dopo che l'altro è uscito.</li><li>Rimesse laterali e d'angolo con i piedi, entro 4 secondi.</li><li>Il portiere rimette in gioco con le mani; non può prendere con le mani un retropassaggio volontario di un compagno.</li><li>Vietate le entrate in scivolata sull'avversario.</li><li>Falli cumulativi: dal 6° fallo di squadra in ciascun tempo, tiro libero senza barriera dal secondo dischetto (10 m). Regola da confermare con il CSI.</li><li>Pallone da calcio a 5 (misura 4, rimbalzo controllato), fornito dall'organizzazione.</li></ul></div></details>
+  <details><summary><i>8</i>Disciplina</summary><div class="bd"><ul><li><b>Cartellino giallo</b>: ammonizione. Due gialli nella stessa partita valgono un rosso.</li><li><b>Cartellino rosso</b>: il giocatore esce e non può essere sostituito per 2 minuti o fino a un gol degli avversari. Salta la partita successiva.</li><li>Insulti, bestemmie, violenze o gesti gravi, anche dalla panchina o dal pubblico della squadra, possono portare all'esclusione del giocatore o alla sconfitta a tavolino della squadra.</li><li>Le decisioni disciplinari spettano al comitato organizzatore, sentito l'arbitro, e sono definitive.</li></ul></div></details>
+  <details><summary><i>9</i>Arbitri e reclami</summary><div class="bd"><p>Le partite sono dirette da arbitri del CSI o designati dall'organizzazione (<em>da definire</em>). Le decisioni arbitrali sono definitive. Un errore nel registrare un risultato si segnala subito al tavolo organizzativo, solo tramite il responsabile della squadra.</p></div></details>
+  <details><summary><i>10</i>Abbigliamento</summary><div class="bd"><ul><li>Scarpe da ginnastica o da calcio a 5 con suola che non lascia segni. Vietati tacchetti e scarpe da esterno.</li><li>Parastinchi consigliati (obbligatori se previsto dal CSI).</li><li>Divisa o casacche dello stesso colore per tutta la squadra; il portiere con colore diverso. Se due squadre si somigliano, la seconda nominata indossa le casacche dell'organizzazione.</li><li>Vietati orologi, braccialetti, collane e altri oggetti pericolosi.</li></ul></div></details>
+  <details><summary><i>11</i>Premi</summary><div class="bd"><ul><li>Coppa alla squadra vincitrice e alla seconda classificata; medaglie a tutti i partecipanti.</li><li>Premio fair play alla squadra con meno punti disciplina (giallo 1 punto, rosso 3).</li><li>Premio capocannoniere al giocatore con più gol; a parità, il più giovane.</li></ul></div></details>
+
+  <h3 id="programma">Programma della giornata</h3>
+  <div class="panel"><div class="scroll"><table id="prog"></table></div><p class="hint">Gli abbinamenti del girone si decidono con il sorteggio la mattina stessa. Un ritardo si recupera accorciando l'intervallo, non i tempi di gioco.</p></div>
+
+  <h3 id="sicurezza">Sicurezza, salute e minori</h3>
+  <p class="alert">Durante tutto il torneo devono esserci un defibrillatore (DAE) pronto all'uso e una persona formata a usarlo: senza, non si gioca. Emergenze: <b>112</b> o <b>118</b>.</p>
+  <details><summary><i>S</i>Salute e assicurazione</summary><div class="bd"><ul><li><b>Certificato medico</b>: se i giocatori vengono tesserati con il CSI, serve il certificato per attività sportiva non agonistica valido (da confermare con il CSI Acireale).</li><li><b>Assicurazione</b>: il tesseramento CSI include una copertura per infortuni. Chi non è tesserato non gioca.</li><li><b>DAE</b>: presente all'impianto o portato dall'organizzazione, con un operatore BLSD.</li><li><b>Primo soccorso</b>: cassetta completa, ghiaccio istantaneo e acqua; un adulto incaricato resta vicino al campo.</li></ul></div></details>
+  <details><summary><i>M</i>Minori</summary><div class="bd"><ul><li>Ogni minorenne gioca solo con l'autorizzazione firmata da un genitore (modulo B).</li><li>Ogni squadra ha un responsabile maggiorenne presente per tutta la mattina, in campo, in panchina e negli spogliatoi.</li><li>Spogliatoi: adulti dello stesso sesso dei ragazzi vigilano all'esterno; nessun adulto da solo con un minore.</li><li>Al termine i minori lasciano l'impianto con un genitore o con la persona indicata nell'autorizzazione.</li><li>Foto e video solo per chi ha dato il consenso.</li></ul></div></details>
+  <details><summary><i>I</i>Impianto</summary><div class="bd"><p>Si rispettano le regole del PalaVolcan: niente cibo sul campo, niente fumo, uscite di sicurezza sempre libere. Eventuali danni sono a carico di chi li provoca.</p></div></details>
+
+  <h3 id="privacy">Informativa privacy</h3>
+  <p class="lead">I dati di giocatori e genitori servono solo a organizzare il torneo, tesserare e assicurare i partecipanti e gestire le emergenze, secondo il Regolamento UE 2016/679 (GDPR) e, per gli enti ecclesiastici, il Decreto generale CEI del 24 maggio 2018.</p>
+  <details><summary><i>1</i>Titolare e dati raccolti</summary><div class="bd"><p><b>Titolare</b>: ente organizzatore <em>da compilare</em>, indirizzo <em>da compilare</em>, email <em>da compilare</em>. Ogni parrocchia ospite resta titolare dei dati dei propri iscritti e li comunica all'organizzazione solo per il torneo.</p><p><b>Dati</b>: nome, cognome, data e luogo di nascita, squadra; nome e recapito del genitore o del responsabile; certificato medico se richiesto; foto e video solo con consenso.</p></div></details>
+  <details><summary><i>2</i>Finalità e base giuridica</summary><div class="bd"><p>Iscrizione e gestione del torneo, tesseramento e assicurazione tramite CSI, sicurezza e contatto in caso di emergenza, risultati e classifiche. Base giuridica: l'iscrizione richiesta; per i dati sulla salute il consenso esplicito e gli obblighi di legge sulla tutela sanitaria dello sport; per foto e video il consenso.</p></div></details>
+  <details><summary><i>3</i>Destinatari e pubblicazione</summary><div class="bd"><p>Comitato organizzatore, arbitri, CSI Acireale e la sua compagnia assicurativa, soccorritori se necessario. I dati non vengono venduti né trasferiti fuori dall'Unione Europea. Risultati, classifiche e nomi dei marcatori possono essere mostrati durante il torneo e pubblicati sui canali dell'oratorio; date di nascita e recapiti mai.</p></div></details>
+  <details><summary><i>4</i>Conservazione e diritti</summary><div class="bd"><p>I dati si conservano fino a 12 mesi dopo il torneo, poi vengono cancellati, salvo obblighi di legge o del CSI. Si possono chiedere accesso, rettifica, cancellazione, limitazione, opposizione e revoca del consenso scrivendo al titolare, e reclamare al Garante per la protezione dei dati personali (garanteprivacy.it). I dati anagrafici e sanitari sono necessari per partecipare; il consenso a foto e video è facoltativo.</p></div></details>
+  <details><summary><i>5</i>Foto e video</summary><div class="bd"><ul><li>Si fotografa e si riprende solo chi ha il consenso firmato; per i minori firmano entrambi i genitori o chi ne fa le veci.</li><li>Uso: ricordo del torneo e comunicazione dell'oratorio, senza scopi commerciali.</li><li>Mai immagini negli spogliatoi o che mettano in imbarazzo; nelle didascalie dei minori solo il nome.</li><li>Chi non ha il consenso porta un segno concordato (per esempio un braccialetto) e viene escluso o oscurato.</li><li>Il consenso si può revocare: le immagini vengono tolte appena possibile.</li></ul></div></details>
+  <details><summary><i>6</i>Dati in questa app</summary><div class="bd"><p>L'app salva nomi delle squadre, risultati e marcatori solo nel browser del dispositivo che la usa. Per i marcatori bastano nome di battesimo o numero di maglia.</p></div></details>
+
+  <h3 id="moduli">Moduli da consegnare</h3>
+  <p class="lead">Ogni squadra consegna il modulo A; ogni giocatore minorenne il modulo B firmato da un genitore. Le versioni da stampare le fornisce l'organizzazione.</p>
+  <details><summary><i>A</i>Iscrizione squadra</summary><div class="bd"><p>Oratorio, nome squadra, responsabile maggiorenne con telefono ed email, colore della maglia e colore di riserva.</p><p>Distinta di massimo 10 giocatori: nome e cognome, data di nascita, numero di maglia, ruolo.</p><p>Il responsabile firma di aver letto il regolamento e di aver raccolto le autorizzazioni dei genitori dei minori.</p></div></details>
+  <details><summary><i>B</i>Autorizzazione del genitore e consensi</summary><div class="bd"><ol><li>Autorizzazione a partecipare alla <span data-r="name"></span> del <span data-r="date"></span> e presa visione del regolamento.</li><li>Dichiarazione sul certificato medico, se richiesto dal tesseramento.</li><li>Recapito per le emergenze.</li><li>Chi ritira il ragazzo al termine: genitore, persona indicata o uscita autonoma (solo dai 14 anni).</li><li>Allergie o condizioni utili ai soccorritori (facoltativo).</li><li>Consenso al trattamento dei dati sulla salute (Sì/No) e a foto e video (Sì/No).</li></ol></div></details>
+</section>
+<section class="hist wrap" id="histSec">
+  
+  <details>
+    <summary>Salva, sposta o ricomincia il torneo</summary>
+    <p class="hint">Il torneo resta salvato in questo browser. Per continuarlo su un altro dispositivo copia il codice e incollalo là, poi premi Carica.</p>
+    <textarea id="io" aria-label="Codice del torneo"></textarea>
+    <div class="acts"><button class="btn ghost" id="cp">Copia codice</button><button class="btn ghost" id="ld">Carica</button><button class="btn ghost" id="rs">Nuovo torneo</button></div>
+    <p class="hint" id="iomsg"></p>
+  </details>
+</section>
+
+<style>
+#fx{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:radial-gradient(circle,rgba(7,14,36,.55),rgba(7,14,36,.92));backdrop-filter:blur(3px);pointer-events:none}
+#fx.on{display:grid}
+.gol{position:relative;text-align:center;animation:zoom .5s cubic-bezier(.2,1.5,.4,1) both}
+.gol b{display:block;font:400 clamp(90px,22vw,200px)/.85 Anton,sans-serif;background:linear-gradient(180deg,#fff6c8,#f7cf62 45%,#c88a22);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #6e430b) drop-shadow(0 0 30px rgba(242,193,78,.6))}
+.gol span{display:block;font:400 clamp(28px,6vw,48px)/1.1 'Permanent Marker',cursive;margin-top:10px}
+.gol small{display:block;font:600 24px/1 Teko,sans-serif;letter-spacing:.1em;color:var(--gold);margin-top:6px}
+@keyframes zoom{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+.sp{position:absolute;left:50%;top:40%;width:10px;height:10px;border-radius:2px;animation:spk 1.4s ease-out forwards}
+@keyframes spk{from{transform:rotate(var(--a)) translateY(0) scale(1);opacity:1}to{transform:rotate(var(--a)) translateY(var(--d)) scale(.4);opacity:0}}
+.cardfx{text-align:center;animation:zoom .4s both}
+.cardfx i{display:block;margin:0 auto 18px;width:clamp(110px,20vw,150px);aspect-ratio:2/3;border-radius:10px;background:linear-gradient(135deg,#fff36b,#ffd400 50%,#d9a800);box-shadow:0 20px 40px rgba(0,0,0,.6);animation:flip .7s cubic-bezier(.2,1.3,.4,1) both}
+.cardfx.r i{background:linear-gradient(135deg,#ff5a5f,#e3121c 50%,#a00b12)}
+@keyframes flip{from{transform:perspective(600px) rotateY(90deg) rotate(-20deg)}to{transform:perspective(600px) rotateY(0) rotate(8deg)}}
+.cardfx b{display:block;font:400 clamp(36px,7vw,56px)/1 Anton,sans-serif;text-transform:uppercase}
+.cardfx span{display:block;font:600 24px/1.1 Teko,sans-serif;letter-spacing:.08em;color:var(--mut);margin-top:6px}
+.confetti{position:fixed;top:-20px;width:9px;height:14px;z-index:40;pointer-events:none;animation:conf linear forwards}
+@keyframes conf{to{transform:translate(var(--x),110vh) rotate(720deg)}}
+</style>
+<div id="fx" aria-live="polite"></div>
+<footer style="padding-bottom:max(30px,env(safe-area-inset-bottom))">Torneo di calcio a 5 · girone, semifinali e finale</footer>
+
+<script>
+{
+const N=4,KEY='xmascup4',CK='xmascup4-crono';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF=()=>({phase:'setup',name:'Christmas Cup',date:'28/12/26',place:'Acireale',teams:['Squadra 1','Squadra 2','Squadra 3','Squadra 4'],nr:3,pw:3,pd:1,rounds:[],closed:0,start:'09:00',lunch:'13:00',ht:10,br:3,ch:3,fields:1});
+const newM=(a,b)=>({a,b,ga:'',gb:'',pa:'',pb:'',ev:[],fin:false});
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.teams&&v.teams.length===N)return Object.assign(DEF(),v)}catch(e){}return DEF()}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* decorazioni */
+(()=>{let h='<path d="M0 6Q75 40 150 10T300 10T450 10T600 10T750 10T900 10T1050 10T1200 6" fill="none" stroke="#2b3a24" stroke-width="2"/>';
+ const col=['#ff3b3b','#ffcc33','#3ddc84','#ffffff'];
+ for(let i=0;i<32;i++){const x=i*38+18,y=10+Math.abs(Math.sin(i*38/150*Math.PI))*22;h+=`<circle cx="${x}" cy="${y+5}" r="5" fill="${col[i%4]}" style="filter:drop-shadow(0 0 5px ${col[i%4]})"/>`}
+ $('lights').innerHTML=h;
+ let s='';for(let i=0;i<28;i++)s+=`<span class="flake" style="left:${(i*37)%100}%;font-size:${8+(i*7)%12}px;animation-duration:${7+(i*13)%9}s;animation-delay:-${(i*17)%10}s">✻</span>`;
+ $('snow').innerHTML=s})();
+
+/* calcoli */
+function stats(){
+  const t=S.teams.map((n,i)=>({i,n,g:0,v:0,d:0,p:0,gf:0,gs:0,pt:0,opp:[],bu:0,y:0,r:0}));
+  S.rounds.slice(0,S.nr).forEach(r=>r.forEach(m=>{
+    if(m.ga===''||m.gb==='')return;
+    const a=t[m.a],b=t[m.b],ga=+m.ga,gb=+m.gb;
+    a.g++;b.g++;a.gf+=ga;a.gs+=gb;b.gf+=gb;b.gs+=ga;a.opp.push(m.b);b.opp.push(m.a);
+    if(ga>gb){a.v++;b.p++;a.pt+=S.pw}else if(gb>ga){b.v++;a.p++;b.pt+=S.pw}else{a.d++;b.d++;a.pt+=S.pd;b.pt+=S.pd}
+  }));
+  S.rounds.forEach(r=>r.forEach(m=>(m.ev||[]).forEach(e=>{const x=t[e.s?m.b:m.a];if(e.t==='y')x.y++;if(e.t==='r')x.r++})));
+  t.forEach(x=>x.bu=x.opp.reduce((s,o)=>s+t[o].pt,0));
+  return t;
+}
+const order=t=>[...t].sort((a,b)=>b.pt-a.pt||b.bu-a.bu||(b.gf-b.gs)-(a.gf-a.gs)||b.gf-a.gf||a.i-b.i);
+function played(){const s=new Set();S.rounds.slice(0,S.nr).forEach(r=>r.forEach(m=>{s.add(m.a+'-'+m.b);s.add(m.b+'-'+m.a)}));return s}
+function pairUp(ids,ban){if(!ids.length)return[];const[f,...rest]=ids;for(let k=0;k<rest.length;k++){if(ban&&ban.has(f+'-'+rest[k]))continue;const sub=pairUp(rest.filter((_,j)=>j!==k),ban);if(sub)return[[f,rest[k]],...sub]}return null}
+function nextRound(){let ids;
+  if(!S.rounds.length){ids=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}}
+  else ids=order(stats()).map(x=>x.i);
+  const p=pairUp(ids,played())||pairUp(ids,null);S.rounds.push(p.map(([a,b])=>newM(a,b)))}
+const stName=i=>i<S.nr?'Turno '+(i+1):i===S.nr?'Semifinali':'Finale';
+const isKO=i=>i>=S.nr;
+const tie=m=>m.ga!==''&&m.gb!==''&&+m.ga===+m.gb;
+const winner=m=>+m.ga>+m.gb?m.a:+m.gb>+m.ga?m.b:+m.pa>+m.pb?m.a:m.b;
+const loser=m=>winner(m)===m.a?m.b:m.a;
+
+/* orari */
+const toMin=s=>{const[h,m]=String(s||'0:0').split(':').map(Number);return(h||0)*60+(m||0)};
+const hhmm=m=>{m=Math.round(m);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const slotLen=()=>2*S.ht+S.br+S.ch;
+const perRound=()=>Math.ceil(N/2/S.fields);
+function when(r,k){const pr=perRound(),sl=Math.ceil(2/S.fields);const slot=r<S.nr?r*pr+Math.floor(k/S.fields):r===S.nr?S.nr*pr+Math.floor(k/S.fields):S.nr*pr+sl;return{t:toMin(S.start)+slot*slotLen(),f:k%S.fields+1}}
+const endAt=()=>toMin(S.start)+(S.nr*perRound()+Math.ceil(2/S.fields)+1)*slotLen()-S.ch;
+function planHtml(){const e=endAt(),l=toMin(S.lunch),late=e>l;
+  return `<div class="plan ${late?'warn':''}">Ogni partita: ${S.ht}′ + ${S.br}′ di intervallo + ${S.ht}′, poi ${S.ch}′ per il cambio. ${S.nr*N/2+3} partite (girone, 2 semifinali e finale) su ${S.fields} ${S.fields>1?'campi':'campo'}: inizio <b>${hhmm(toMin(S.start))}</b>, fine prevista <b>${hhmm(e)}</b>. ${late?'Si sfora il pranzo ('+hhmm(l)+') di '+(e-l)+' minuti: accorcia i tempi o aggiungi un campo.':'Margine prima di pranzo: '+(l-e)+' minuti.'}</div>`}
+
+/* cronometro */
+let C=(()=>{try{const v=JSON.parse(localStorage.getItem(CK));if(v&&typeof v.ph==='number')return v}catch(e){}return{m:null,ph:0,rem:10*60000,run:false,end:0}})();
+function saveC(){try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}}
+let ac=null;
+function tone(seq){try{ac=ac||new AudioContext();seq.forEach(([f,t0,d,ty])=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;o.type=ty||'square';o.frequency.value=f;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)})}catch(e){}}
+const whistle=n=>tone(Array.from({length:n},(_,i)=>[i===n-1?2600:2300,i*.42,i===n-1?.6:.28,'sine']));
+const PH=()=>[['1° tempo',S.ht],['Intervallo',S.br],['2° tempo',S.ht]];
+const left=()=>C.run?Math.max(0,C.end-Date.now()):C.rem;
+const fmt=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function setPh(ph,run){C.ph=ph;C.rem=ph<3?PH()[ph][1]*60000:0;C.run=run&&ph<3;C.end=Date.now()+C.rem;saveC()}
+function advance(auto){if(C.ph===0){if(S.br>0)setPh(1,auto);else setPh(2,false)}else if(C.ph===1)setPh(2,false);else setPh(3,false)}
+function curMin(){if(C.ph===1)return S.ht;if(C.ph>2)return 2*S.ht;const el=S.ht*60000-left();return Math.min(S.ht,Math.floor(Math.max(0,el)/60000)+1)+(C.ph===2?S.ht:0)}
+const cur=()=>{const ri=S.rounds.length-1;return C.m&&C.m.r===ri&&S.rounds[ri][C.m.k]?S.rounds[ri][C.m.k]:null};
+function pick(ri,k){C={m:{r:ri,k},ph:0,rem:S.ht*60000,run:false,end:0};saveC()}
+function ensurePick(){const ri=S.rounds.length-1;if(ri<0)return;if(!cur()){const r=S.rounds[ri];let k=r.findIndex(m=>!m.fin);pick(ri,k<0?0:k)}}
+
+/* effetti */
+function fx(html,ms){const f=$('fx');f.innerHTML=html;f.className='on';clearTimeout(fx.t);fx.t=setTimeout(()=>{f.className='';f.innerHTML=''},ms)}
+function goalFx(team,p,min){
+  const col=['#ffe08a','#f2c14e','#ff3b3b','#fff','#3ddc84'];
+  const sp=Array.from({length:44},(_,i)=>`<i class="sp" style="--a:${i*8.2}deg;--d:${-160-(i*37)%200}px;background:${col[i%5]};animation-delay:${(i%5)*.04}s"></i>`).join('');
+  fx(`<div class="gol">${sp}<b>GOL!</b><span>${esc(team)}</span><small>${p?esc(p)+' · ':''}${min}′</small></div>`,2600);
+}
+function cardFx(t,team,p,min){fx(`<div class="cardfx ${t}"><i></i><b>${t==='y'?'Ammonizione':'Espulsione'}</b><span>${p?esc(p)+' · ':''}${esc(team)} · ${min}′</span></div>`,2000)}
+function shootBall(side){const b=$('ballmv');b.style.transform=`translate(${side?-196:196}px,${(Math.random()*16-8).toFixed(1)}px)`;setTimeout(()=>b.style.transform='translate(0,0)',1500)}
+function confetti(){const col=['#f2c14e','#d4202c','#fff','#ffe08a','#3ddc84'];for(let i=0;i<70;i++){const c=document.createElement('i');c.className='confetti';c.style.cssText=`left:${Math.random()*100}vw;background:${col[i%5]};--x:${Math.random()*160-80}px;animation-duration:${2.5+Math.random()*2.5}s;animation-delay:${Math.random()*1.2}s`;document.body.appendChild(c);setTimeout(()=>c.remove(),6500)}}
+
+/* eventi di gioco */
+function recount(m){m.ga=String(m.ev.filter(e=>e.t==='g'&&!e.s).length);m.gb=String(m.ev.filter(e=>e.t==='g'&&e.s).length)}
+function addEv(t,s){
+  const m=cur();if(!m){$('lmsg').textContent='Scegli prima una partita dall’elenco.';return}
+  if(m.fin){$('lmsg').textContent='La partita è chiusa: riaprila per modificarla.';return}
+  const p=$('pln').value.trim(),min=curMin(),team=S.teams[s?m.b:m.a];
+  m.ev=m.ev||[];m.ev.push({t,s,p,min});recount(m);save();$('pln').value='';$('lmsg').textContent='';
+  if(t==='g'){goalFx(team,p,min);shootBall(s);tone([[523,0,.15],[659,.15,.15],[784,.3,.35]]);const el=$(s?'sbx':'sa');el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
+  else{cardFx(t,team,p,min);whistle(1)}
+  renderLive();renderList();renderTables();
+}
+document.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>addEv(b.dataset.ev,+b.dataset.s));
+$('undo').onclick=()=>{const m=cur();if(!m||!m.ev||!m.ev.length||m.fin)return;m.ev.pop();recount(m);if(!m.ev.length&&C.ph===0&&!C.run&&C.rem===S.ht*60000){m.ga='';m.gb=''}save();renderLive();renderList();renderTables()};
+$('fin').onclick=()=>{const m=cur();if(!m)return;
+  if(m.fin){m.fin=false;save();render();return}
+  if(m.ga===''){m.ga='0';m.gb='0'}
+  m.fin=true;C.run=false;C.rem=0;C.ph=3;saveC();save();whistle(3);render();
+};
+$('cgo').onclick=()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}
+  const m=cur();if(m&&m.ga===''&&!m.fin){m.ga='0';m.gb='0';save();renderList();renderTables()}
+  if(C.ph>2){setPh(0,false)}
+  else if(C.run){C.rem=left();C.run=false}else{if(C.rem===PH()[C.ph][1]*60000)whistle(1);C.end=Date.now()+C.rem;C.run=true}
+  saveC();renderLive()};
+$('cnx').onclick=()=>{whistle(2);advance(true);renderLive()};
+$('cp1').onclick=()=>{if(C.run)C.end+=60000;else C.rem+=60000;saveC();tick()};
+$('crs').onclick=()=>{setPh(C.ph>2?0:C.ph,false);renderLive()};
+
+/* render */
+function renderHero(){
+  const nm=(S.name||'Christmas Cup').trim(),sp=nm.lastIndexOf(' ');
+  $('t1').textContent=sp>0?nm.slice(0,sp):nm;$('t2').textContent=sp>0?nm.slice(sp+1):'';
+  $('dt').textContent=S.date||'';$('pl0').textContent=S.place||'';
+  $('steps').innerHTML=S.phase==='setup'?'<span class="step on">Iscrizioni</span><span class="step">Girone</span><span class="step">Semifinali</span><span class="step">Finale</span>':
+    Array.from({length:S.nr+2},(_,i)=>`<span class="step ${i<S.closed?'ok':i===S.rounds.length-1&&S.phase==='play'?'on':''}">${stName(i)}</span>`).join('');
+}
+function renderLive(){
+  const ri=S.rounds.length-1,m=cur(),ko=isKO(ri),ph=PH();
+  if(S.phase==='end'){const f=S.rounds[ri][0],sf=S.rounds[S.nr];
+    $('champ').innerHTML=`<div class="champ"><svg viewBox="0 0 120 140" aria-hidden="true"><defs><linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#8a5a12"/><stop offset=".45" stop-color="#ffe9a8"/><stop offset="1" stop-color="#b47a1c"/></linearGradient></defs><path d="M32 12H18a16 16 0 0 0 18 30M88 12h14a16 16 0 0 1-18 30" fill="none" stroke="url(#gd)" stroke-width="7"/><path d="M28 6h64v34a32 32 0 0 1-64 0z" fill="url(#gd)"/><rect x="54" y="72" width="12" height="22" fill="url(#gd)"/><rect x="36" y="94" width="48" height="12" rx="2" fill="url(#gd)"/><rect x="28" y="106" width="64" height="20" rx="3" fill="#3a2a10" stroke="url(#gd)" stroke-width="2"/></svg>
+    <div><small>Vince la ${esc(S.name)}</small><b>${esc(S.teams[winner(f)])}</b><p>Finale ${esc(f.ga)}–${esc(f.gb)}${tie(f)?' ('+esc(f.pa)+'–'+esc(f.pb)+' ai rigori)':''} contro ${esc(S.teams[loser(f)])}. Semifinaliste: ${sf.map(x=>esc(S.teams[loser(x)])).join(' e ')}.</p></div></div>`}
+  else $('champ').innerHTML='';
+  const A=m?S.teams[m.a]:'—',B=m?S.teams[m.b]:'—';
+  $('na').textContent=A;$('nb').textContent=B;$('fa').textContent=A.toUpperCase();$('fb').textContent=B.toUpperCase();
+  $('sa').textContent=m&&m.ga!==''?m.ga:'0';$('sbx').textContent=m&&m.gb!==''?m.gb:'0';
+  const cards=s=>m?(m.ev||[]).filter(e=>e.s===s&&e.t!=='g').map(e=>`<i class="${e.t==='r'?'r':''}" title="${esc(e.p)}"></i>`).join(''):'';
+  $('ca').innerHTML=cards(0);$('cb').innerHTML=cards(1);
+  $('bhead').innerHTML=m?`<span>${esc(S.name)}</span><span>·</span><b>${stName(ri)}${ri===S.nr?' '+(C.m.k+1):''}</b><span>·</span><span>Ore ${hhmm(when(ri,C.m.k).t)}${S.fields>1&&ri<=S.nr?' · Campo '+when(ri,C.m.k).f:''}</span>`:'';
+  $('phs').innerHTML=ph.map((p,i)=>`<span class="${i===C.ph?'on':i<C.ph?'ok':''}">${p[0]}</span>`).join('');
+  const lock=!m||m.fin||S.phase!=='play';
+  document.querySelectorAll('[data-ev],#undo').forEach(b=>b.disabled=lock);
+  ['cgo','cnx','cp1','crs'].forEach(id=>$(id).disabled=lock);
+  $('cgo').textContent=C.ph>2?'Nuova partita':C.run?'Pausa':C.rem<ph[C.ph][1]*60000?'Riprendi':'Avvia '+ph[C.ph][0];
+  $('cnx').textContent=C.ph===2?'Fine 2° tempo':C.ph===1?'Fine intervallo':'Fine 1° tempo';
+  $('fin').hidden=!m||S.phase!=='play';$('fin').textContent=m&&m.fin?'Riapri partita':'Fischio finale';
+  $('log').innerHTML=m&&m.ev&&m.ev.length?[...m.ev].reverse().map(e=>`<li><b>${e.min}′</b>${e.t==='g'?'<svg class="ic" viewBox="-8 -8 16 16"><circle r="7.5" fill="#fff"/><path d="M0-3.3L3.1-1.1L1.9 2.7H-1.9L-3.1-1.1Z" fill="#111"/></svg>':`<i class="ic ${e.t}"></i>`}<span>${e.t==='g'?'Gol':e.t==='y'?'Ammonito':'Espulso'}${e.p?' · <strong>'+esc(e.p)+'</strong>':''} · ${esc(S.teams[e.s?m.b:m.a])}</span></li>`).join(''):'<li style="grid-template-columns:1fr;color:var(--mut)">Nessun evento: si parte dallo 0–0.</li>';
+  $('penbox').innerHTML=m&&ko&&m.fin&&tie(m)?`<div class="pen"><span>Rigori</span><input inputmode="numeric" type="number" min="0" id="pa" value="${esc(m.pa)}" aria-label="Rigori ${esc(A)}" ${S.phase!=='play'?'disabled':''}><span>–</span><input inputmode="numeric" type="number" min="0" id="pb" value="${esc(m.pb)}" aria-label="Rigori ${esc(B)}" ${S.phase!=='play'?'disabled':''}></div>`:'';
+  ['pa','pb'].forEach(k=>{if($(k))$(k).oninput=e=>{m[k]=e.target.value===''?'':String(Math.max(0,parseInt(e.target.value)||0));save();renderList()}});
+  tick();
+}
+function tick(){
+  if(S.phase!=='play')return;
+  if(C.run&&left()<=0){whistle(C.ph===2?3:2);advance(true);renderLive();return}
+  $('tm').textContent=C.ph>2?'FINE':fmt(left());$('tm').classList.toggle('p',!C.run);
+}
+setInterval(tick,250);
+function renderList(){
+  const ri=S.rounds.length-1,r=S.rounds[ri],ko=isKO(ri),open=S.phase==='play';
+  $('lt').innerHTML=open?(ko?stName(ri)+(ri===S.nr?' <em>1ª–4ª e 2ª–3ª</em>':' <em>per il titolo</em>'):`Turno ${ri+1} <em>di ${S.nr} · girone</em>`):'Torneo <em>concluso</em>';
+  $('lhint').textContent=open?(ko?'Eliminazione diretta: se finisce pari, rigori.':'Tocca “Sul tabellone” per giocare la partita con cronometro, gol e cartellini.'):'Puoi annullare l’ultimo passaggio per correggere un risultato.';
+  const o=order(stats()).map(x=>x.i);
+  $('matches').innerHTML=r.map((m,k)=>{const w=when(ri,k),isCur=C.m&&C.m.r===ri&&C.m.k===k,st=m.fin?'<span class="chip ok">Finita</span>':m.ga!==''?'<span class="chip on">In corso</span>':'<span class="chip">Da giocare</span>';
+    const sc=m.ga===''?'– : –':esc(m.ga)+' : '+esc(m.gb)+(m.fin&&ko&&tie(m)&&m.pa!==''&&m.pb!==''?' <small style="font-size:16px;color:#fff">('+esc(m.pa)+'–'+esc(m.pb)+' rig.)</small>':'');
+    return `<div class="mc ${isCur&&open?'cur':''}" style="animation-delay:${k*.08}s"><time>${hhmm(w.t)}<small>${ko?(ri===S.nr?'Semi '+(k+1):'Finale'):(S.fields>1?'Campo '+w.f:'Partita '+(k+1))}</small></time>
+      <div class="vs"><span>${esc(S.teams[m.a])}${ko?' <small style="color:var(--mut)">('+(o.indexOf(m.a)+1)+'ª)</small>':''}</span><b>${sc}</b><span>${esc(S.teams[m.b])}${ko?' <small style="color:var(--mut)">('+(o.indexOf(m.b)+1)+'ª)</small>':''}</span></div>${st}
+      ${open?`<div class="op"><span class="hint" style="margin:0">${(m.ev||[]).filter(e=>e.t==='g').map(e=>esc(e.p||'gol')+' '+e.min+'′').join(', ')}</span><button data-open="${k}">${isCur?'Sul tabellone ora':'Sul tabellone'}</button></div>`:''}</div>`}).join('');
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const k=+b.dataset.open;if(!(C.m&&C.m.r===ri&&C.m.k===k))pick(ri,k);renderLive();renderList();$('liveSec').scrollIntoView({behavior:'smooth',block:'start'})});
+  const next=ri+1<S.nr?'Chiudi il turno e accoppia il prossimo':ri+1===S.nr?'Chiudi il girone e crea le semifinali':ri===S.nr?'Chiudi le semifinali e crea la finale':'Chiudi la finale e premia';
+  $('cf').hidden=!open;$('cf').textContent=next;
+  $('un').disabled=!(S.closed||ri>0);$('un').textContent='Annulla ultimo passaggio';
+}
+$('cf').onclick=()=>{
+  const ri=S.rounds.length-1,r=S.rounds[ri];
+  if(r.some(m=>!m.fin)){$('msg').textContent='Ci sono partite senza fischio finale.';return}
+  if(isKO(ri)&&r.some(m=>tie(m)&&(m.pa===''||m.pb===''||+m.pa===+m.pb))){$('msg').textContent='Una partita è finita in pareggio: segna i rigori sul tabellone, con un vincitore.';return}
+  $('msg').textContent='';S.closed++;
+  if(S.closed<S.nr)nextRound();
+  else if(S.closed===S.nr){const o=order(stats()).map(x=>x.i);S.rounds.push([newM(o[0],o[3]),newM(o[1],o[2])])}
+  else if(S.closed===S.nr+1){const sf=S.rounds[S.nr];S.rounds.push([newM(winner(sf[0]),winner(sf[1]))])}
+  else{S.phase='end';confetti();tone([[523,0,.2],[659,.2,.2],[784,.4,.2],[1047,.6,.6]])}
+  if(S.phase==='play')pick(S.rounds.length-1,0);
+  save();render();window.scrollTo({top:$('liveSec').offsetTop-10,behavior:'smooth'});
+};
+let pend=false;
+$('un').onclick=()=>{
+  if(!pend){pend=true;$('un').textContent='Conferma annullamento';$('msg').textContent=S.phase==='end'?'Riapre la finale.':'Cancella gli accoppiamenti di questa fase e riapre quella prima.';return}
+  pend=false;$('msg').textContent='';
+  if(S.phase==='end'){S.phase='play';S.closed--}
+  else if(S.rounds.length>1){S.rounds.pop();S.closed--}
+  ensurePick();save();render();
+};
+function renderTables(){
+  const t=stats(),o=order(t);
+  $('tab').innerHTML='<thead><tr><th>#</th><th class="t">Squadra</th><th>Pt</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF:GS</th><th>DR</th><th>Bu</th></tr></thead><tbody>'+
+   o.map((x,i)=>`<tr><td class="pos">${i+1}</td><td class="t">${esc(x.n)}</td><td class="p">${x.pt}</td><td>${x.g}</td><td>${x.v}</td><td>${x.d}</td><td>${x.p}</td><td>${x.gf}:${x.gs}</td><td>${x.gf-x.gs>0?'+':''}${x.gf-x.gs}</td><td>${x.bu}</td></tr>`).join('')+'</tbody>';
+  const sc={};S.rounds.forEach(r=>r.forEach(m=>(m.ev||[]).forEach(e=>{if(e.t!=='g'||!e.p)return;const tm=e.s?m.b:m.a,k=tm+'|'+e.p.toLowerCase();(sc[k]=sc[k]||{p:e.p,tm,n:0}).n++})));
+  const L=Object.values(sc).sort((a,b)=>b.n-a.n||a.p.localeCompare(b.p)).slice(0,8);
+  $('scor').innerHTML=L.length?L.map(x=>`<div class="row"><span>${esc(x.p)} <span class="mini">${esc(S.teams[x.tm])}</span></span><b>${x.n}</b></div>`).join(''):'<p class="hint">Scrivi il nome del giocatore prima di premere Gol per riempire questa classifica.</p>';
+  const F=[...t].sort((a,b)=>(a.y+3*a.r)-(b.y+3*b.r)||a.i-b.i);
+  $('fair').innerHTML=F.map(x=>`<div class="row"><span>${esc(x.n)}</span><span class="mini"><i class="ic y"></i>${x.y} <i class="ic r"></i>${x.r} <b style="margin-left:8px">${x.y+3*x.r}</b></span></div>`).join('');
+}
+function renderHist(){
+  const L=[];S.rounds.forEach((r,i)=>r.forEach((m,k)=>{if(m.fin)L.push({i,k,m})}));
+  L.sort((x,y)=>when(y.i,y.k).t-when(x.i,x.k).t||y.i-x.i||y.k-x.k);
+  $('hcount').textContent=L.length?`${L.length} ${L.length===1?'partita giocata':'partite giocate'}, dalla più recente.`:'Nessuna partita ancora finita: compariranno qui con risultato, marcatori e cartellini.';
+  const ball='<svg class="ic" viewBox="-8 -8 16 16"><circle r="7.5" fill="#fff"/><path d="M0-3.3L3.1-1.1L1.9 2.7H-1.9L-3.1-1.1Z" fill="#111"/></svg>';
+  const evs=(m,s)=>(m.ev||[]).filter(e=>e.s===s).map(e=>`<p>${s?'':`${e.t==='g'?ball:`<i class="ic ${e.t}"></i>`}`}${e.p?esc(e.p):(e.t==='g'?'Gol':e.t==='y'?'Ammonito':'Espulso')} ${e.min}′${s?(e.t==='g'?ball:`<i class="ic ${e.t}"></i>`):''}</p>`).join('');
+  $('hist').innerHTML=L.map(({i,k,m},n)=>{const ko=isKO(i),w=ko?winner(m):(+m.ga>+m.gb?m.a:+m.gb>+m.ga?m.b:-1);
+    const lab=i<S.nr?'Girone · turno '+(i+1):i===S.nr?'Semifinale '+(k+1):'Finale';
+    const ea=evs(m,0),eb=evs(m,1);
+    return `<div class="panel hm" style="animation-delay:${Math.min(n,8)*.05}s"><div class="top"><span>${lab}</span><span>Ore ${hhmm(when(i,k).t)}</span></div>
+      <div class="res"><span class="${w===m.a?'w':''}">${esc(S.teams[m.a])}</span><b>${esc(m.ga)} – ${esc(m.gb)}</b><span class="${w===m.b?'w':''}">${esc(S.teams[m.b])}</span></div>
+      ${ko&&tie(m)&&m.pa!==''&&m.pb!==''?`<div class="pk">Rigori ${esc(m.pa)}–${esc(m.pb)} · passa ${esc(S.teams[winner(m)])}</div>`:''}
+      <div class="evs">${ea||eb?`<div>${ea}</div><div>${eb}</div>`:'<div class="none">Nessun evento registrato</div>'}</div></div>`}).join('');
+}
+function renderSetup(){
+  $('tn').value=S.name;$('tdt').value=S.date;$('tpl').value=S.place;
+  $('tms').innerHTML=S.teams.map((n,i)=>`<label><span>${i+1}</span><input class="fld tm" value="${esc(n)}" aria-label="Squadra ${i+1}"></label>`).join('');
+  $('st').value=S.start;$('lu').value=S.lunch;$('fi').value=S.fields;$('ht').value=S.ht;$('br').value=S.br;$('chg').value=S.ch;$('pw').value=S.pw;$('pd').value=S.pd;
+  $('plan').innerHTML=planHtml();
+}
+function readSetup(){
+  S.start=$('st').value||'09:00';S.lunch=$('lu').value||'13:00';S.fields=Math.min(2,Math.max(1,+$('fi').value||1));S.ht=Math.max(1,+$('ht').value||1);S.br=Math.max(0,+$('br').value||0);S.ch=Math.max(0,+$('chg').value||0);S.pw=Math.max(0,+$('pw').value||0);S.pd=Math.max(0,+$('pd').value||0);
+  S.name=$('tn').value.trim()||'Christmas Cup';S.date=$('tdt').value.trim();S.place=$('tpl').value.trim();
+}
+document.querySelectorAll('.tc,#tn,#tdt,#tpl').forEach(e=>e.addEventListener('input',()=>{readSetup();save();$('plan').innerHTML=planHtml();renderHero();renderRules()}));
+$('go').onclick=()=>{
+  readSetup();
+  const names=[...document.querySelectorAll('.tm')].map((e,i)=>e.value.trim()||'Squadra '+(i+1));
+  if(new Set(names.map(n=>n.toLowerCase())).size<N){$('gomsg').textContent='Ci sono due squadre con lo stesso nome.';return}
+  S.teams=names;S.phase='play';S.rounds=[];S.closed=0;nextRound();pick(0,0);save();render();
+  window.scrollTo({top:$('liveSec').offsetTop-10,behavior:'smooth'});
+};
+function renderRules(){
+  const set=(k,v)=>document.querySelectorAll(`[data-r="${k}"]`).forEach(e=>e.textContent=v);
+  const st=toMin(S.start),e=endAt();
+  set('pw',S.pw);set('pd',S.pd);set('ht',S.ht);set('br',S.br);set('arr2',hhmm(st-20));set('name',S.name);set('date',S.date);
+  const rows=[[st-45,'Arrivo organizzatori: porte, tavolo, tabellone, primo soccorso'],[st-20,'Arrivo squadre, consegna distinte, riunione con capitani e arbitri'],[st-5,'Preghiera o saluto iniziale']];
+  for(let r=0;r<S.nr;r++)for(let k=0;k<N/2;k++)rows.push([when(r,k).t,'Girone · turno '+(r+1)+(S.fields>1?' · campo '+when(r,k).f:' · partita '+(k+1))]);
+  rows.push([when(S.nr,0).t,'Semifinale 1 (1ª contro 4ª)'],[when(S.nr,1).t,'Semifinale 2 (2ª contro 3ª)'],[when(S.nr+1,0).t,'Finale'],[e,'Premiazione e saluti'],[e+25,'Impianto libero']);
+  $('prog').innerHTML='<thead><tr><th style="text-align:left">Ora</th><th class="t">Momento</th></tr></thead><tbody>'+rows.map(([t,x])=>`<tr><td style="text-align:left" class="p">${hhmm(t)}</td><td class="t">${esc(x)}</td></tr>`).join('')+'</tbody>';
+}
+function render(){
+  const setup=S.phase==='setup';
+  $('setupSec').hidden=!setup;$('liveSec').hidden=setup;$('listSec').hidden=setup;$('tabSec').hidden=setup;
+  renderHero();
+  if(setup)renderSetup();else{ensurePick();renderLive();renderList();renderTables()}
+  renderHist();renderRules();$('io').value=JSON.stringify(S);
+}
+$('cp').onclick=async()=>{$('io').value=JSON.stringify(S);try{await navigator.clipboard.writeText($('io').value);$('iomsg').textContent='Codice copiato.'}catch(e){$('io').select();$('iomsg').textContent='Seleziona il testo e copialo a mano.'}};
+$('ld').onclick=()=>{try{const v=JSON.parse($('io').value);if(!v.teams||v.teams.length!==N||!Array.isArray(v.rounds))throw 0;S=Object.assign(DEF(),v);C.m=null;save();render();$('iomsg').textContent='Torneo caricato.'}catch(e){$('iomsg').textContent='Il codice non è valido.'}};
+let rsArm=false;
+$('rs').onclick=()=>{if(!rsArm){rsArm=true;$('rs').textContent='Sicuro? Premi ancora';return}rsArm=false;$('rs').textContent='Nuovo torneo';const keep={teams:S.teams,name:S.name,date:S.date,place:S.place};S=Object.assign(DEF(),keep);C={m:null,ph:0,rem:S.ht*60000,run:false,end:0};saveC();save();render();window.scrollTo({top:0})};
+render();
+}
+</script>
+<script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
