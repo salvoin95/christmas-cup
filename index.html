@@ -97,7 +97,13 @@ button,input{font:inherit}
 .quick a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 14px;border-radius:10px;background:var(--glass);border:1px solid var(--line);min-height:44px;display:inline-flex;align-items:center}
 .quick a:hover{border-color:var(--gold);color:var(--gold)}
 html{scroll-behavior:smooth;scroll-padding-top:16px}
-body.pub #setupSec,body.pub #liveSec,body.pub #listSec,body.pub #tabSec,body.pub #storicoSec,body.pub #histSec,body.pub #steps,body.pub .quick .adm{display:none!important}
+body.pub #setupSec,body.pub #histSec,body.pub .evb,body.pub .ctrl,body.pub .below>.panel:first-child,body.pub #listSec .acts,body.pub #listSec .op button,body.pub #lhint,body.pub #msg{display:none!important}
+body.pub .below{grid-template-columns:minmax(0,1fr)}body.pub #penbox{pointer-events:none}
+.pubstat{display:none;align-items:center;justify-content:center;gap:10px;font:600 18px/1 Teko,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
+body.pub .pubstat{display:flex}
+.pubstat i{width:10px;height:10px;border-radius:50%;background:#6f7896}
+.pubstat.on{color:#fff}.pubstat.on i{background:#ff3b3b;box-shadow:0 0 0 0 rgba(255,59,59,.6);animation:pulse 1.4s infinite}
+.wait{text-align:center;padding:34px 0}.wait p{font-size:18px;color:var(--mut);max-width:52ch;margin:10px auto 0}
 .adminbar{display:flex;justify-content:center;padding:10px}
 </style>
 <nav class="quick" aria-label="Sezioni"><a class="adm" href="#torneo">Torneo</a><a class="adm" href="#classifiche">Classifiche</a><a class="adm" href="#storico">Storico</a><a href="#regolamento">Regolamento</a><a href="#programma">Programma</a><a href="#sicurezza">Sicurezza</a><a href="#privacy">Privacy</a></nav>
@@ -155,7 +161,9 @@ label.lb{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
 .champ b{display:block;font:400 clamp(34px,6vw,60px)/1 Anton,sans-serif;text-transform:uppercase;margin:4px 0}
 .champ p{margin:0;color:#f3e2b5}
 </style>
+<section class="wait wrap" id="waitSec" hidden><div class="pubstat" id="pubstat2"><i></i><span>In attesa del collegamento</span></div><h2>Il tabellone si accende <em>al fischio d’inizio</em></h2><p>Quando il torneo comincia, qui vedrai in diretta partite, punteggi, cronometro, classifica e marcatori. Non serve ricaricare la pagina.</p></section>
 <section class="live wrap" id="liveSec" hidden>
+  <div class="pubstat" id="pubstat"><i></i><span>In attesa del collegamento</span></div>
   <div id="champ"></div>
   <div class="board">
     <div class="bhead" id="bhead"></div>
@@ -418,8 +426,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const DEF=()=>({phase:'setup',name:'Christmas Cup',date:'28/12/26',place:'Acireale',teams:['Squadra 1','Squadra 2','Squadra 3','Squadra 4','Squadra 5','Squadra 6'],nr:3,pw:3,pd:1,rounds:[],closed:0,start:'09:00',lunch:'14:00',gt:15,kt:20,ch:5,fields:1});
 const newM=(a,b)=>({a,b,ga:'',gb:'',pa:'',pb:'',ev:[],fin:false});
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.teams&&v.teams.length===N)return Object.assign(DEF(),v)}catch(e){}return DEF()}
-let S=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function adminFlag(){try{if(location.hash==='#organizzatore')localStorage.setItem('cc-admin','1');return localStorage.getItem('cc-admin')==='1'}catch(e){return location.hash==='#organizzatore'}}
+let PUB=!adminFlag();
+let S=PUB?DEF():load();
+function save(){if(PUB)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()}
 
 /* decorazioni */
 (()=>{let h='<path d="M0 6Q75 40 150 10T300 10T450 10T600 10T750 10T900 10T1050 10T1200 6" fill="none" stroke="#2b3a24" stroke-width="2"/>';
@@ -469,8 +479,9 @@ function planHtml(){const e=endAt(),l=toMin(S.lunch),late=e>l;
   return `<div class="plan ${late?'warn':''}">${S.nr*N/2} partite di svizzera da ${S.gt}′, 2 semifinali e 2 finali da ${S.kt}′, ${S.ch}′ di pausa tra le gare, su ${S.fields} ${S.fields>1?'campi':'campo'}: inizio <b>${hhmm(toMin(S.start))}</b>, fine prevista <b>${hhmm(e)}</b>. ${late?'Si sfora la chiusura ('+hhmm(l)+') di '+(e-l)+' minuti: accorcia le gare o le pause.':'Margine per la premiazione: '+(l-e)+' minuti prima delle '+hhmm(l)+'.'}</div>`}
 
 /* cronometro */
-let C=(()=>{try{const v=JSON.parse(localStorage.getItem(CK));if(v&&typeof v.ph==='number')return v}catch(e){}return{m:null,ph:0,rem:15*60000,run:false,end:0}})();
-function saveC(){try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}}
+const loadC=()=>{try{const v=JSON.parse(localStorage.getItem(CK));if(v&&typeof v.ph==='number')return v}catch(e){}return{m:null,ph:0,rem:15*60000,run:false,end:0}};
+let C=PUB?{m:null,ph:0,rem:15*60000,run:false,end:0}:loadC();
+function saveC(){if(PUB)return;try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}push()}
 let ac=null;
 function tone(seq){try{ac=ac||new AudioContext();seq.forEach(([f,t0,d,ty])=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;o.type=ty||'square';o.frequency.value=f;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)})}catch(e){}}
 const whistle=n=>tone(Array.from({length:n},(_,i)=>[i===n-1?2600:2300,i*.42,i===n-1?.6:.28,'sine']));
@@ -563,6 +574,7 @@ function renderLive(){
 }
 function tick(){
   if(S.phase!=='play')return;
+  if(PUB){$('tm').textContent=C.ph>2?'FINE':fmt(left());$('tm').classList.toggle('p',!C.run);return}
   if(C.run&&left()<=0){whistle(3);advance();renderLive();return}
   $('tm').textContent=C.ph>2?'FINE':fmt(left());$('tm').classList.toggle('p',!C.run);
 }
@@ -655,7 +667,8 @@ function renderRules(){
 }
 function render(){
   const setup=S.phase==='setup';
-  $('setupSec').hidden=!setup;$('liveSec').hidden=setup;$('listSec').hidden=setup;$('tabSec').hidden=setup;
+  $('waitSec').hidden=!(setup&&PUB);
+  $('setupSec').hidden=!setup||PUB;$('liveSec').hidden=setup;$('listSec').hidden=setup;$('tabSec').hidden=setup;
   renderHero();
   if(setup)renderSetup();else{ensurePick();renderLive();renderList();renderTables()}
   renderHist();renderRules();$('io').value=JSON.stringify(S);
@@ -664,12 +677,51 @@ $('cp').onclick=async()=>{$('io').value=JSON.stringify(S);try{await navigator.cl
 $('ld').onclick=()=>{try{const v=JSON.parse($('io').value);if(!v.teams||v.teams.length!==N||!Array.isArray(v.rounds))throw 0;S=Object.assign(DEF(),v);C.m=null;save();render();$('iomsg').textContent='Torneo caricato.'}catch(e){$('iomsg').textContent='Il codice non è valido.'}};
 let rsArm=false;
 $('rs').onclick=()=>{if(!rsArm){rsArm=true;$('rs').textContent='Sicuro? Premi ancora';return}rsArm=false;$('rs').textContent='Nuovo torneo';const keep={teams:S.teams,name:S.name,date:S.date,place:S.place};S=Object.assign(DEF(),keep);C={m:null,ph:0,rem:S.gt*60000,run:false,end:0};saveC();save();render();window.scrollTo({top:0})};
-function isAdmin(){try{if(location.hash==='#organizzatore')localStorage.setItem('cc-admin','1');return localStorage.getItem('cc-admin')==='1'}catch(e){return location.hash==='#organizzatore'}}
-function applyMode(){document.body.classList.toggle('pub',!isAdmin())}
+/* diretta per il pubblico (ntfy.sh) */
+const NTFY='https://ntfy.sh/ccup26-acireale-k7q2xv9m';
+let pushT=null,dirty=false,es=null,lastEv='';
+function push(){if(PUB)return;dirty=true;clearTimeout(pushT);pushT=setTimeout(sendNow,2500)}
+function packState(){
+  const ri=S.rounds.length-1;
+  const mk=lite=>S.rounds.map((r,i)=>r.map(m=>[m.a,m.b,m.ga,m.gb,m.pa,m.pb,m.fin?1:0,(lite&&i!==ri?[]:(m.ev||[]).filter(e=>i===ri||'gyr'.includes(e.t)).map(e=>[e.t,e.s,e.min,e.p||''])) ]));
+  const o={v:1,n:S.name,d:S.date,pl:S.place,T:S.teams,nr:S.nr,pw:S.pw,pd:S.pd,gt:S.gt,kt:S.kt,ch:S.ch,st:S.start,lu:S.lunch,fi:S.fields,ph:S.phase,cl:S.closed,R:mk(false),C:C.m?{r:C.m.r,k:C.m.k,ph:C.ph,rem:Math.round(left()),run:C.run}:null};
+  let t=JSON.stringify(o);
+  if(new Blob([t]).size>3900){o.R=mk(true);t=JSON.stringify(o)}
+  return t;
+}
+async function sendNow(){if(PUB||!dirty)return;dirty=false;try{const r=await fetch(NTFY,{method:'POST',body:packState()});if(!r.ok)throw 0}catch(e){dirty=true}}
+setInterval(()=>{if(!PUB&&dirty)sendNow()},20000);
+const okT=['g','y','r','f','to'],num=x=>Number.isFinite(+x)?String(+x):'';
+function applyRemote(o){
+  if(!o||o.v!==1||!Array.isArray(o.T)||o.T.length!==N||!Array.isArray(o.R))return;
+  const was=S.phase;
+  S=Object.assign(DEF(),{phase:['setup','play','end'].includes(o.ph)?o.ph:'setup',name:String(o.n||'Christmas Cup'),date:String(o.d||''),place:String(o.pl||''),teams:o.T.map(String),nr:+o.nr||3,pw:+o.pw||0,pd:+o.pd||0,gt:+o.gt||15,kt:+o.kt||20,ch:+o.ch||0,start:String(o.st||'09:00'),lunch:String(o.lu||'14:00'),fields:+o.fi||1,closed:+o.cl||0,
+    rounds:o.R.map(r=>(Array.isArray(r)?r:[]).map(x=>({a:+x[0]||0,b:+x[1]||0,ga:x[2]===''?'':num(x[2]),gb:x[3]===''?'':num(x[3]),pa:x[4]===''?'':num(x[4]),pb:x[5]===''?'':num(x[5]),fin:!!x[6],ev:(Array.isArray(x[7])?x[7]:[]).filter(e=>okT.includes(e[0])).map(e=>({t:e[0],s:e[1]?1:0,min:+e[2]||0,p:String(e[3]||'')}))})))});
+  C=o.C?{m:{r:+o.C.r,k:+o.C.k},ph:+o.C.ph||0,rem:+o.C.rem||0,run:!!o.C.run,end:Date.now()+(+o.C.rem||0)}:{m:null,ph:0,rem:15*60000,run:false,end:0};
+  const m=cur(),key=m?C.m.r+'-'+C.m.k+'-'+(m.ev||[]).length:'';
+  if(lastEv&&m&&key!==lastEv&&m.ev.length){const e=m.ev[m.ev.length-1],team=S.teams[e.s?m.b:m.a];if(e.t==='g'){goalFx(team,e.p,e.min);shootBall(e.s)}else if(e.t==='y'||e.t==='r')cardFx(e.t,team,e.p,e.min)}
+  lastEv=key||lastEv||'x';
+  if(was!=='end'&&S.phase==='end')confetti();
+  render();
+}
+function pubStat(on,txt){['pubstat','pubstat2'].forEach(id=>{const el=$(id);el.classList.toggle('on',on);el.querySelector('span').textContent=txt})}
+function connect(){
+  if(!PUB||es||typeof EventSource==='undefined')return;
+  try{es=new EventSource(NTFY+'/sse?since=latest')}catch(e){pubStat(false,'Diretta non disponibile');return}
+  es.onopen=()=>pubStat(true,'In diretta');
+  es.onerror=()=>pubStat(false,'Riconnessione…');
+  es.onmessage=ev=>{try{const d=JSON.parse(ev.data);if(d.event&&d.event!=='message')return;pubStat(true,'In diretta');applyRemote(JSON.parse(d.message))}catch(e){}};
+}
+function disconnect(){if(es){es.close();es=null}}
+function applyMode(){
+  const was=PUB;PUB=!adminFlag();document.body.classList.toggle('pub',PUB);
+  if(was!==PUB){if(PUB){S=DEF();C={m:null,ph:0,rem:15*60000,run:false,end:0};lastEv='';connect()}else{disconnect();S=load();C=loadC();push()}render()}
+}
 window.addEventListener('hashchange',applyMode);
-let taps=0,tapT=0;$('t2').addEventListener('click',()=>{const n=Date.now();taps=n-tapT<700?taps+1:1;tapT=n;if(taps>=5){taps=0;try{localStorage.setItem('cc-admin','1')}catch(e){}applyMode();whistle(1);render();$('torneo').scrollIntoView({behavior:'smooth'})}});
+let taps=0,tapT=0;$('t2').addEventListener('click',()=>{const n=Date.now();taps=n-tapT<700?taps+1:1;tapT=n;if(taps>=5){taps=0;try{localStorage.setItem('cc-admin','1')}catch(e){}applyMode();whistle(1);$('torneo').scrollIntoView({behavior:'smooth'})}});
 $('exitadm').onclick=()=>{try{localStorage.removeItem('cc-admin')}catch(e){}if(location.hash==='#organizzatore')history.replaceState(null,'',location.pathname);applyMode();window.scrollTo({top:0})};
-applyMode();
+document.body.classList.toggle('pub',PUB);
+if(PUB)connect();else push();
 render();
 }
 </script>
