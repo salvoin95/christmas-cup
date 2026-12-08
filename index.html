@@ -97,8 +97,10 @@ button,input{font:inherit}
 .quick a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 14px;border-radius:10px;background:var(--glass);border:1px solid var(--line);min-height:44px;display:inline-flex;align-items:center}
 .quick a:hover{border-color:var(--gold);color:var(--gold)}
 html{scroll-behavior:smooth;scroll-padding-top:16px}
+body.pub #setupSec,body.pub #liveSec,body.pub #listSec,body.pub #tabSec,body.pub #storicoSec,body.pub #histSec,body.pub #steps,body.pub .quick .adm{display:none!important}
+.adminbar{display:flex;justify-content:center;padding:10px}
 </style>
-<nav class="quick" aria-label="Sezioni"><a href="#torneo">Torneo</a><a href="#classifiche">Classifiche</a><a href="#storico">Storico</a><a href="#regolamento">Regolamento</a><a href="#programma">Programma</a><a href="#sicurezza">Sicurezza</a><a href="#privacy">Privacy</a></nav>
+<nav class="quick" aria-label="Sezioni"><a class="adm" href="#torneo">Torneo</a><a class="adm" href="#classifiche">Classifiche</a><a class="adm" href="#storico">Storico</a><a href="#regolamento">Regolamento</a><a href="#programma">Programma</a><a href="#sicurezza">Sicurezza</a><a href="#privacy">Privacy</a></nav>
 <div id="torneo"></div>
 
 <style>
@@ -381,7 +383,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 0 30px}
     <summary>Salva, sposta o ricomincia il torneo</summary>
     <p class="hint">Il torneo resta salvato in questo browser. Per continuarlo su un altro dispositivo copia il codice e incollalo là, poi premi Carica.</p>
     <textarea id="io" aria-label="Codice del torneo"></textarea>
-    <div class="acts"><button class="btn ghost" id="cp">Copia codice</button><button class="btn ghost" id="ld">Carica</button><button class="btn ghost" id="rs">Nuovo torneo</button></div>
+    <div class="acts"><button class="btn ghost" id="exitadm">Esci dalla modalità organizzatore</button><button class="btn ghost" id="cp">Copia codice</button><button class="btn ghost" id="ld">Carica</button><button class="btn ghost" id="rs">Nuovo torneo</button></div>
     <p class="hint" id="iomsg"></p>
   </details>
 </section>
@@ -662,6 +664,11 @@ $('cp').onclick=async()=>{$('io').value=JSON.stringify(S);try{await navigator.cl
 $('ld').onclick=()=>{try{const v=JSON.parse($('io').value);if(!v.teams||v.teams.length!==N||!Array.isArray(v.rounds))throw 0;S=Object.assign(DEF(),v);C.m=null;save();render();$('iomsg').textContent='Torneo caricato.'}catch(e){$('iomsg').textContent='Il codice non è valido.'}};
 let rsArm=false;
 $('rs').onclick=()=>{if(!rsArm){rsArm=true;$('rs').textContent='Sicuro? Premi ancora';return}rsArm=false;$('rs').textContent='Nuovo torneo';const keep={teams:S.teams,name:S.name,date:S.date,place:S.place};S=Object.assign(DEF(),keep);C={m:null,ph:0,rem:S.gt*60000,run:false,end:0};saveC();save();render();window.scrollTo({top:0})};
+function isAdmin(){try{if(location.hash==='#organizzatore')localStorage.setItem('cc-admin','1');return localStorage.getItem('cc-admin')==='1'}catch(e){return location.hash==='#organizzatore'}}
+function applyMode(){document.body.classList.toggle('pub',!isAdmin())}
+window.addEventListener('hashchange',applyMode);
+$('exitadm').onclick=()=>{try{localStorage.removeItem('cc-admin')}catch(e){}if(location.hash==='#organizzatore')history.replaceState(null,'',location.pathname);applyMode();window.scrollTo({top:0})};
+applyMode();
 render();
 }
 </script>
