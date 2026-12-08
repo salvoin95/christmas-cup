@@ -101,6 +101,7 @@ body.pub #setupSec,body.pub #histSec,body.pub .evb,body.pub .ctrl,body.pub .belo
 body.pub .below{grid-template-columns:minmax(0,1fr)}body.pub #penbox{pointer-events:none}
 .pubstat{display:none;align-items:center;justify-content:center;gap:10px;font:600 18px/1 Teko,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
 body.pub .pubstat{display:flex}
+body:not(.pub) .admstat{display:flex}body.pub .admstat{display:none!important}.admstat.err{color:#ff8a8a}.admstat.err i{background:#ff3b3b}
 .pubstat i{width:10px;height:10px;border-radius:50%;background:#6f7896}
 .pubstat.on{color:#fff}.pubstat.on i{background:#ff3b3b;box-shadow:0 0 0 0 rgba(255,59,59,.6);animation:pulse 1.4s infinite}
 .wait{text-align:center;padding:34px 0}.wait p{font-size:18px;color:var(--mut);max-width:52ch;margin:10px auto 0}
@@ -163,7 +164,7 @@ label.lb{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
 </style>
 <section class="wait wrap" id="waitSec" hidden><div class="pubstat" id="pubstat2"><i></i><span>In attesa del collegamento</span></div><h2>Il tabellone si accende <em>al fischio d’inizio</em></h2><p>Quando il torneo comincia, qui vedrai in diretta partite, punteggi, cronometro, classifica e marcatori. Non serve ricaricare la pagina.</p></section>
 <section class="live wrap" id="liveSec" hidden>
-  <div class="pubstat" id="pubstat"><i></i><span>In attesa del collegamento</span></div>
+  <div class="pubstat" id="pubstat"><i></i><span>In attesa del collegamento</span></div><div class="pubstat admstat" id="admstat"><i></i><span>Diretta: in preparazione</span></div>
   <div id="champ"></div>
   <div class="board">
     <div class="bhead" id="bhead"></div>
@@ -689,7 +690,8 @@ function packState(){
   if(new Blob([t]).size>3900){o.R=mk(true);t=JSON.stringify(o)}
   return t;
 }
-async function sendNow(){if(PUB||!dirty)return;dirty=false;try{const r=await fetch(NTFY,{method:'POST',body:packState()});if(!r.ok)throw 0}catch(e){dirty=true}}
+function admStat(ok,txt){const el=$('admstat');el.classList.toggle('on',ok);el.classList.toggle('err',!ok);el.querySelector('span').textContent=txt}
+async function sendNow(){if(PUB||!dirty)return;dirty=false;try{const r=await fetch(NTFY,{method:'POST',body:packState()});if(!r.ok)throw r.status;admStat(true,'Diretta inviata alle '+new Date().toTimeString().slice(0,5))}catch(e){dirty=true;admStat(false,/claude\.ai|claudeusercontent/.test(location.hostname)||location.protocol==='file:'?'Diretta non attiva su questo link: usa salvoin95.github.io/christmas-cup':'Diretta non inviata: controllo la connessione e riprovo')}}
 setInterval(()=>{if(!PUB&&dirty)sendNow()},20000);
 const okT=['g','y','r','f','to'],num=x=>Number.isFinite(+x)?String(+x):'';
 function applyRemote(o){
