@@ -667,6 +667,7 @@ $('rs').onclick=()=>{if(!rsArm){rsArm=true;$('rs').textContent='Sicuro? Premi an
 function isAdmin(){try{if(location.hash==='#organizzatore')localStorage.setItem('cc-admin','1');return localStorage.getItem('cc-admin')==='1'}catch(e){return location.hash==='#organizzatore'}}
 function applyMode(){document.body.classList.toggle('pub',!isAdmin())}
 window.addEventListener('hashchange',applyMode);
+let taps=0,tapT=0;$('t2').addEventListener('click',()=>{const n=Date.now();taps=n-tapT<700?taps+1:1;tapT=n;if(taps>=5){taps=0;try{localStorage.setItem('cc-admin','1')}catch(e){}applyMode();whistle(1);render();$('torneo').scrollIntoView({behavior:'smooth'})}});
 $('exitadm').onclick=()=>{try{localStorage.removeItem('cc-admin')}catch(e){}if(location.hash==='#organizzatore')history.replaceState(null,'',location.pathname);applyMode();window.scrollTo({top:0})};
 applyMode();
 render();
