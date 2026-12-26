@@ -440,8 +440,9 @@ async function send(){clearTimeout(pT);pT=null;if(!dirty||busy||!ready)return;bu
 async function got(msg){try{const s=msg.slice(0,86),t=msg.slice(86);if(!vkey)vkey=await crypto.subtle.importKey('jwk',PUBK,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);if(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},vkey,Uint8Array.from(atob(s),c=>c.charCodeAt(0)),new TextEncoder().encode(t)))apply(t)}catch(e){}}
 async function poll(){try{const r=await fetch(NTFY+'/json?poll=1&since=12h');if(!r.ok)throw 0;const L=(await r.text()).trim().split('\n').filter(Boolean).slice(-40);for(const l of L){try{const d=JSON.parse(l);if(d.event==='message')await got(d.message)}catch(e){}}ready=true;if(ORG){if(dirty)send();else stat(skey?'on':'err',skey?'Pronto a trasmettere':'Solo su questo dispositivo: apri il link organizzatore per trasmettere')}}catch(e){setTimeout(poll,10000)}}
 function takeKey(){const m=/^#k-([\w-]{43})(?:~([\w-]+))?$/.exec(location.hash);if(!m)return false;ls('cc-key',m[1]);
-  if(m[2])try{const v=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(okN(v.T.length)&&v.R.length===v.T.length){loadLocal();if(S.phase==='setup'){S.teams=v.T.map(String);S.ros=v.R.map(String);S.col=v.C.map(Number);S.lot=rng(v.T.length)}else S.ros=S.teams.map((t,i)=>S.ros[i]||String(v.R[v.T.indexOf(t)]||''));setN();S.ts=Date.now();store()}}catch(e){}
-  history.replaceState(null,'','#gestione');location.reload();return true}
+  (async()=>{if(m[2])try{const u=Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),t=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(),D0=DEF(),R=t.split('|');R.forEach((x,i)=>{if(!x)R[i]=R[i-1]||''});
+    if(R.length===D0.teams.length){loadLocal();if(S.phase==='setup'){S.teams=D0.teams;S.col=D0.col;S.lot=D0.lot;S.ros=R}else S.ros=S.teams.map((t,i)=>S.ros[i]||R[D0.teams.indexOf(t)]||'');setN();S.ts=Date.now();store()}}catch(e){}
+  history.replaceState(null,'','#gestione');location.reload()})();return true}
 async function start(){
   if(HOST){
     const cl=window.claude,tm=setTimeout(()=>stat('','La diretta parte per chi entra con un account Claude'),10000);
