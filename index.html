@@ -158,7 +158,7 @@ function pairs(ids,no){if(!ids.length)return[[]];const[f,...r]=ids,out=[];r.forE
 function pairRound(ids,met,rest){const no=(a,b)=>sis(a,b)||met.has(a+'-'+b);const can=(m,n)=>!n||pairs(ids,(a,b)=>sis(a,b)||m.has(a+'-'+b)).some(p=>can(plus(m,p),n-1)),plus=(m,p)=>new Set([...m,...p.flatMap(([a,b])=>[a+'-'+b,b+'-'+a])]);
   const all=pairs(ids,no);return all.find(p=>can(plus(met,p),rest))||all[0]||pairs(ids,sis)[0]||pairs(ids,()=>false)[0]}
 function nextRound(){const ids=S.rounds.length?order(stats()).map(x=>x.i):shuf(),met=new Set();S.rounds.forEach(r=>r.forEach(m=>{met.add(m.a+'-'+m.b);met.add(m.b+'-'+m.a)}));S.rounds.push(pairRound(ids,met,S.nr-S.rounds.length-1).map(([a,b])=>newM(a,b)))}
-const FIX=[['FC San Benedetto A','PGS Virtus Catania'],['FC San Benedetto B','Aci Star A'],['PGS Etna','Aci Star B']];
+const FIX=[['FC San Benedetto B','Aci Star A'],['FC San Benedetto A','PGS Virtus Catania'],['PGS Etna','Aci Star B']];
 const fixIdx=()=>{const p=FIX.map(q=>q.map(n=>S.teams.findIndex(t=>t.trim().toLowerCase()===n.toLowerCase())));return N===6&&!p.flat().includes(-1)?p:null};
 const canFix=()=>{const p=fixIdx(),R=S.rounds;return S.phase==='play'&&R.length===1&&p&&!C.run&&R[0].every(m=>!m.fin&&m.ga==='')&&p.some(([a,b],k)=>R[0][k].a!==a||R[0][k].b!==b)};
 const semis=o=>{const[a,b,c,d]=o.map(x=>x.i);return sis(a,d)||sis(b,c)?[[a,c],[b,d]]:[[a,d],[b,c]]};
