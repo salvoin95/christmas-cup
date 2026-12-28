@@ -465,6 +465,9 @@ async function start(){
   if(skey||ls('cc-admin')==='1'||location.hash==='#organizzatore'){ORG=VIS=true;loadLocal();if(!ls('cc-admin'))ls('cc-admin','1');route();if(!skey)stat('err','Solo su questo dispositivo: chiudi e riapri la pagina')}
   await poll();const es=new EventSource(NTFY+'/sse');let first=true;es.onopen=()=>{if(!ORG)stat('on','In diretta');if(!first)poll();first=false};es.onerror=()=>{if(!ORG)stat('err','Mi ricollego…');if(es.readyState===2)setTimeout(()=>location.reload(),30000)};es.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.message)got(d.message)}catch(x){}}
 }
+if(!HOST&&location.hash==='#via'){ls('cc-admin','1');
+  if(!ls('cc-via')&&Date.now()<Date.parse('2026-12-28T08:30:00Z')){loadLocal();const o=S,d=DEF();S=Object.assign(d,{ros:d.teams.map(t=>o.ros[o.teams.indexOf(t)]||''),phase:'play',ts:Date.now()});setN();S.rounds=[fixIdx().map(([a,b])=>newM(a,b))];pick(0,0);store();ls('cc-via','1')}
+  history.replaceState(null,'','#diretta')}
 if(!takeKey()){route();start();document.fonts?.ready.then(()=>{head();AR.size()})}
 }
 </script>
