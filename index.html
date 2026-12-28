@@ -444,9 +444,17 @@ function apply(t){let o;try{o=JSON.parse(t)}catch(e){return}
   lastG=key+':'+gs.length;
   const y=scrollY;render();scrollTo(0,y)}
 function push(slow){if(!ORG)return;if(!HOST&&!skey)return stat('err','Solo su questo dispositivo: chiudi e riapri la pagina');dirty=true;if(pT&&slow)return;clearTimeout(pT);pT=setTimeout(send,HOST?(slow?1500:500):slow?15000:2500)}
+/* tre strade insieme: basta che ne funzioni una */
+const MQ=[],TOPIC='ccup26/acireale/k7q2xv9m';
+const lim=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n('tempo scaduto'),ms))]);
+const ntfySend=async m=>{const r=await lim(fetch(NTFY,{method:'POST',body:m}),6000);if(!r.ok)throw r.status;ls(dk(),String(sent()+1))};
+const mqSend=(c,m)=>lim(new Promise((y,n)=>{if(!c.connected)return n('non collegato');c.publish(TOPIC,m,{retain:true,qos:1},e=>e?n('rifiutato'):y())}),6000);
+function mqStart(){const g=document.createElement('script');g.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';g.onload=()=>{for(const u of['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'])try{const c=window.mqtt.connect(u,{clientId:'ccup'+Math.random().toString(36).slice(2,12),reconnectPeriod:6000,connectTimeout:10000,keepalive:30});MQ.push(c);
+    c.on('connect',()=>c.subscribe(TOPIC,{qos:1},()=>{if(!ORG)return stat('on','In diretta');setTimeout(()=>{ready=true;if(skey&&S.ts){dirty=true;send()}},1500)}));
+    c.on('message',(_,m)=>got(m.toString()));c.on('error',()=>{})}catch(e){}};g.onerror=()=>setTimeout(mqStart,15000);document.head.append(g)}
 async function send(){clearTimeout(pT);pT=null;if(!dirty||busy||!ready)return;busy=true;dirty=false;
-  try{const t=pack();if(HOST)await db.doc('cup/live').set({j:t,ts:S.ts});else{const sg=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},skey,new TextEncoder().encode(t)),b=btoa(String.fromCharCode(...new Uint8Array(sg))).replace(/=+$/,'');const r=await fetch(NTFY,{method:'POST',body:b+t});if(!r.ok)throw r.status;ls(dk(),String(sent()+1))}
-   stat('on','Diretta inviata alle '+new Date().toTimeString().slice(0,5))}catch(e){dirty=true;stat('err',e===429?'Troppi messaggi: riprovo tra poco':'Diretta non inviata, riprovo. I dati sono salvati qui')}
+  try{const t=pack();if(HOST)await db.doc('cup/live').set({j:t,ts:S.ts});else{const sg=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},skey,new TextEncoder().encode(t)),b=btoa(String.fromCharCode(...new Uint8Array(sg))).replace(/=+$/,'');const via=await Promise.allSettled([ntfySend(b+t),...MQ.map(c=>mqSend(c,b+t))]);if(!via.some(x=>x.status==='fulfilled'))throw via[0].reason}
+   stat('on','Diretta inviata alle '+new Date().toTimeString().slice(0,5))}catch(e){dirty=true;stat('err',e===429?'Troppi messaggi: riprovo tra poco':'Diretta non inviata ('+String(e?.message||e).slice(0,40)+'), riprovo. I dati sono salvati qui')}
   busy=false;if(dirty&&!pT)pT=setTimeout(send,8000)}
 async function got(msg){try{const s=msg.slice(0,86),t=msg.slice(86);if(!vkey)vkey=await crypto.subtle.importKey('jwk',PUBK,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);if(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},vkey,Uint8Array.from(atob(s),c=>c.charCodeAt(0)),new TextEncoder().encode(t)))apply(t)}catch(e){}}
 async function poll(){try{const r=await fetch(NTFY+'/json?poll=1&since=12h');if(!r.ok)throw 0;let lr=0;const L=(await r.text()).trim().split('\n').filter(Boolean).slice(-40);for(const l of L){try{const d=JSON.parse(l);if(d.event==='message'){await got(d.message);lr=Math.max(lr,JSON.parse(d.message.slice(86)).ts||0)}}catch(e){}}ready=true;if(ORG){if(dirty)send();else if(skey&&S.ts>lr)push();else stat(skey?'on':'err',skey?'Pronto a trasmettere':'Solo su questo dispositivo: chiudi e riapri la pagina')}}catch(e){setTimeout(poll,10000)}}
@@ -463,7 +471,7 @@ async function start(){
   const k=ls('cc-key')||(ls('cc-admin')==='1'||location.hash==='#organizzatore'?'exRSogBuMZiusLUryWtCGkKrpN2JnIlAWVI4tnlE19M':'');
   if(k){try{skey=await crypto.subtle.importKey('jwk',{...PUBK,d:k},{name:'ECDSA',namedCurve:'P-256'},false,['sign'])}catch(e){ls('cc-key',null)}}
   if(skey||ls('cc-admin')==='1'||location.hash==='#organizzatore'){ORG=VIS=true;loadLocal();if(!ls('cc-admin'))ls('cc-admin','1');route();if(!skey)stat('err','Solo su questo dispositivo: chiudi e riapri la pagina')}
-  await poll();const es=new EventSource(NTFY+'/sse');let first=true;es.onopen=()=>{if(!ORG)stat('on','In diretta');if(!first)poll();first=false};es.onerror=()=>{if(!ORG)stat('err','Mi ricollego…');if(es.readyState===2)setTimeout(()=>location.reload(),30000)};es.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.message)got(d.message)}catch(x){}}
+  mqStart();poll();let first=true;const sse=()=>{const es=new EventSource(NTFY+'/sse');es.onopen=()=>{if(!ORG)stat('on','In diretta');if(!first)poll();first=false};es.onerror=()=>{if(!ORG&&!MQ.some(c=>c.connected))stat('err','Mi ricollego…');if(es.readyState===2)setTimeout(sse,15000)};es.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.message)got(d.message)}catch(x){}}};sse()
 }
 if(!HOST&&location.hash==='#via'){ls('cc-admin','1');
   if(!ls('cc-via')&&Date.now()<Date.parse('2026-12-28T08:30:00Z')){loadLocal();const o=S,d=DEF();S=Object.assign(d,{ros:d.teams.map(t=>o.ros[o.teams.indexOf(t)]||''),phase:'play',ts:Date.now()});setN();S.rounds=[fixIdx().map(([a,b])=>newM(a,b))];pick(0,0);store();ls('cc-via','1')}
